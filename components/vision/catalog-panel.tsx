@@ -36,6 +36,9 @@ export function CatalogPanel() {
                 Item
               </th>
               <th scope="col" className="label-caps px-3 py-2 font-semibold">
+                Sample
+              </th>
+              <th scope="col" className="label-caps px-3 py-2 font-semibold">
                 Detected as
               </th>
               <th scope="col" className="label-caps px-3 py-2 font-semibold">
@@ -69,6 +72,29 @@ export function CatalogPanel() {
                       <span className="truncate text-ink">{sku.name}</span>
                     </span>
                   </span>
+                </td>
+                <td className="px-3 py-2">
+                  {sku.reference?.verdict === "approved" ? (
+                    <span className="flex items-center gap-1.5">
+                      <span className="size-6 shrink-0 overflow-hidden border border-hair">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={sku.reference.dataUrl}
+                          alt={`Approved sample for ${sku.id}`}
+                          className="size-full object-cover"
+                        />
+                      </span>
+                      <span className="font-heading text-[0.625rem] font-semibold uppercase text-pass">
+                        OK
+                      </span>
+                    </span>
+                  ) : sku.reference ? (
+                    <span className="font-heading text-[0.625rem] font-semibold uppercase text-reject">
+                      Rejected
+                    </span>
+                  ) : (
+                    <span className="font-mono text-[0.6875rem] text-steel/60">—</span>
+                  )}
                 </td>
                 <td className="px-3 py-2 font-mono text-[0.6875rem] text-steel">
                   {sku.detectClass} / {sku.colorName}

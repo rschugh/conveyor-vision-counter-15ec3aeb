@@ -1,4 +1,38 @@
-export type LaneId = "A" | "B" | "C";
+import type { Signature } from "./signature";
+
+export type LaneId = "A" | "B" | "C" | "R";
+
+/** Physical routing lanes a SKU can be assigned to. */
+export const LANES: LaneId[] = ["A", "B", "C"];
+
+/** Every lane shown on the board and the overlay strip, reject lane last. */
+export const LANE_ORDER: LaneId[] = ["A", "B", "C", "R"];
+
+export const LANE_META: Record<LaneId, { label: string; purpose: string }> = {
+  A: { label: "Lane A", purpose: "Primary pack" },
+  B: { label: "Lane B", purpose: "Secondary pack" },
+  C: { label: "Lane C", purpose: "Manual QC" },
+  R: { label: "Reject lane", purpose: "Off-spec hold" },
+};
+
+/** Verdict on an uploaded reference photo at registration time. */
+export type PhotoVerdict = "approved" | "rejected";
+
+/** Verdict on a live item once it has been compared to its golden sample. */
+export type ItemApproval = "approved" | "rejected" | "unverified";
+
+/** An approved golden-sample photo registered against a SKU. */
+export interface SkuReference {
+  dataUrl: string;
+  fileName: string;
+  uploadedAt: number;
+  signature: Signature;
+  verdict: PhotoVerdict;
+  /** Colour closeness to the declared SKU colour at upload time, 0..1. */
+  score: number;
+  measuredName: string;
+  measuredHex: string;
+}
 
 /** A stocked product variant the line is trained to recognise. */
 export interface Sku {
@@ -12,6 +46,8 @@ export interface Sku {
   colorHex: string;
   lane: LaneId;
   enabled: boolean;
+  /** Approved golden-sample photo, or null when none has been registered. */
+  reference: SkuReference | null;
 }
 
 /** Raw detection straight from the vision model. */
@@ -22,10 +58,11 @@ export interface Detection {
   bbox: [number, number, number, number];
 }
 
-/** Detection enriched with the sampled item colour. */
+/** Detection enriched with the sampled item colour and appearance signature. */
 export interface EnrichedDetection extends Detection {
   colorName: string;
   colorHex: string;
+  signature?: Signature;
 }
 
 export type ObjectStatus = "tracking" | "counted";
@@ -45,6 +82,10 @@ export interface TrackSnapshot {
   lot: string | null;
   lane: LaneId | null;
   counted: boolean;
+  /** Live approval verdict against the SKU's golden sample. */
+  approval: ItemApproval;
+  /** Similarity to the golden sample, 0..1, when a comparison was possible. */
+  similarity: number | null;
 }
 
 export interface CountEvent {
@@ -58,11 +99,16 @@ export interface CountEvent {
   colorHex: string;
   confidence: number;
   matched: boolean;
+  approval: ItemApproval;
+  similarity: number | null;
 }
 
 export interface Totals {
   total: number;
   unclassified: number;
+  approved: number;
+  rejected: number;
+  unverified: number;
   bySku: Record<string, number>;
   byLot: Record<string, number>;
   byLane: Record<LaneId, number>;
@@ -84,15 +130,9 @@ export interface LineState {
   source: FeedSource;
   /** Fraction of frame height where items are counted. */
   lineY: number;
+  /** Similarity at or above which a live item is approved. */
+  approvalThreshold: number;
   running: boolean;
   lastEventAt: number | null;
   startedAt: number;
 }
-
-export const LANES: LaneId[] = ["A", "B", "C"];
-
-export const LANE_META: Record<LaneId, { label: string; purpose: string }> = {
-  A: { label: "Lane A", purpose: "Primary pack" },
-  B: { label: "Lane B", purpose: "Secondary pack" },
-  C: { label: "Lane C", purpose: "Manual QC" },
-};

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { cloneCatalog } from "./sku-catalog";
+import { DEFAULT_APPROVAL_THRESHOLD } from "./approval";
 import type {
   CameraState,
   CountEvent,
@@ -7,6 +8,7 @@ import type {
   LineState,
   ModelStatus,
   Sku,
+  SkuReference,
   Totals,
   TrackSnapshot,
 } from "./types";
@@ -15,9 +17,12 @@ export function emptyTotals(): Totals {
   return {
     total: 0,
     unclassified: 0,
+    approved: 0,
+    rejected: 0,
+    unverified: 0,
     bySku: {},
     byLot: {},
-    byLane: { A: 0, B: 0, C: 0 },
+    byLane: { A: 0, B: 0, C: 0, R: 0 },
   };
 }
 
@@ -33,6 +38,7 @@ function initialState(): LineState {
     camera: "idle",
     source: "simulated",
     lineY: 0.62,
+    approvalThreshold: DEFAULT_APPROVAL_THRESHOLD,
     running: false,
     lastEventAt: null,
     startedAt: Date.now(),
@@ -80,6 +86,19 @@ class LineStore {
     });
   }
 
+  /** Registers (or replaces) a SKU's reference photo and its approval verdict. */
+  setSkuReference(id: string, reference: SkuReference): void {
+    this.updateSku(id, { reference });
+  }
+
+  clearSkuReference(id: string): void {
+    this.updateSku(id, { reference: null });
+  }
+
+  setApprovalThreshold(approvalThreshold: number): void {
+    this.patch({ approvalThreshold });
+  }
+
   setModelStatus(status: ModelStatus, note = ""): void {
     this.patch({ modelStatus: status, modelNote: note });
   }
@@ -124,6 +143,9 @@ class LineStore {
     for (const event of events) {
       totals.total += 1;
       if (!event.matched) totals.unclassified += 1;
+      if (event.approval === "approved") totals.approved += 1;
+      else if (event.approval === "rejected") totals.rejected += 1;
+      else totals.unverified += 1;
       if (event.skuId) totals.bySku[event.skuId] = (totals.bySku[event.skuId] ?? 0) + 1;
       if (event.lot) totals.byLot[event.lot] = (totals.byLot[event.lot] ?? 0) + 1;
       if (event.lane) totals.byLane[event.lane] += 1;

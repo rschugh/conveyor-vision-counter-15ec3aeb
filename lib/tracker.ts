@@ -1,5 +1,13 @@
-import type { CountEvent, EnrichedDetection, LaneId, Sku, TrackSnapshot } from "./types";
+import type {
+  CountEvent,
+  EnrichedDetection,
+  ItemApproval,
+  LaneId,
+  Sku,
+  TrackSnapshot,
+} from "./types";
 import { matchSku } from "./detector";
+import { signatureSimilarity, type Signature } from "./signature";
 
 interface Track {
   id: number;
@@ -14,6 +22,7 @@ interface Track {
   counted: boolean;
   colorHex: string;
   colorName: string;
+  signature: Signature | null;
   votes: Map<string, number>;
   spawnedBelowLine: boolean;
 }
@@ -45,8 +54,9 @@ function centerY(bbox: [number, number, number, number]): number {
 }
 
 /**
- * Tracks detections frame to frame, resolves each object to a SKU/lot, and
- * emits a single count event when an object crosses the virtual count line.
+ * Tracks detections frame to frame, resolves each object to a SKU/lot, compares
+ * it against the SKU's approved golden sample, and emits a single count event
+ * with an approved / rejected verdict when the object crosses the count line.
  */
 export class LineTracker {
   private tracks: Track[] = [];
@@ -66,6 +76,7 @@ export class LineTracker {
     frameHeight: number,
     lineY: number,
     catalog: Sku[],
+    approvalThreshold: number,
   ): TrackerResult {
     const linePx = frameHeight * lineY;
     const matchedTrackIds = new Set<number>();
@@ -94,6 +105,7 @@ export class LineTracker {
         bestTrack.misses = 0;
         bestTrack.colorHex = det.colorHex;
         bestTrack.colorName = det.colorName;
+        if (det.signature) bestTrack.signature = det.signature;
         this.vote(bestTrack, det, catalog);
       } else {
         const cy = centerY(det.bbox);
@@ -110,6 +122,7 @@ export class LineTracker {
           counted: false,
           colorHex: det.colorHex,
           colorName: det.colorName,
+          signature: det.signature ?? null,
           votes: new Map(),
           spawnedBelowLine: cy >= linePx,
         };
@@ -132,17 +145,21 @@ export class LineTracker {
       if (!crossed) continue;
       track.counted = true;
       const sku = this.resolvedSku(track, catalog);
+      const { approval, similarity } = this.judge(track, sku, approvalThreshold);
+      const lane = this.route(sku, approval);
       events.push({
         id: `${Date.now()}-${track.id}-${Math.round(track.cx)}`,
         at: Date.now(),
         skuId: sku?.id ?? null,
         skuName: sku?.name ?? "Unclassified",
         lot: sku?.lot ?? null,
-        lane: sku?.lane ?? null,
+        lane,
         class: track.class,
         colorHex: track.colorHex,
         confidence: Math.min(0.99, track.score),
         matched: Boolean(sku),
+        approval,
+        similarity,
       });
     }
 
@@ -151,8 +168,34 @@ export class LineTracker {
       return track.cy - track.bbox[3] / 2 <= frameHeight + 40;
     });
 
-    const snapshots = this.tracks.map((track) => this.snapshot(track, catalog));
+    const snapshots = this.tracks.map((track) =>
+      this.snapshot(track, catalog, approvalThreshold),
+    );
     return { tracks: snapshots, events };
+  }
+
+  /** Compares the tracked item against the SKU's approved golden sample. */
+  private judge(
+    track: Track,
+    sku: Sku | null,
+    threshold: number,
+  ): { approval: ItemApproval; similarity: number | null } {
+    const reference = sku?.reference;
+    if (!reference || reference.verdict !== "approved" || !track.signature) {
+      return { approval: "unverified", similarity: null };
+    }
+    const similarity = signatureSimilarity(track.signature, reference.signature);
+    return {
+      approval: similarity >= threshold ? "approved" : "rejected",
+      similarity,
+    };
+  }
+
+  /** Rejected items are diverted to the reject lane; everything else follows the SKU. */
+  private route(sku: Sku | null, approval: ItemApproval): LaneId | null {
+    if (!sku) return null;
+    if (approval === "rejected") return "R";
+    return sku.lane;
   }
 
   private vote(track: Track, det: EnrichedDetection, catalog: Sku[]): void {
@@ -177,8 +220,13 @@ export class LineTracker {
     return catalog.find((sku) => sku.id === bestKey) ?? null;
   }
 
-  private snapshot(track: Track, catalog: Sku[]): TrackSnapshot {
+  private snapshot(
+    track: Track,
+    catalog: Sku[],
+    threshold: number,
+  ): TrackSnapshot {
     const sku = this.resolvedSku(track, catalog);
+    const { approval, similarity } = this.judge(track, sku, threshold);
     return {
       id: track.id,
       class: track.class,
@@ -192,8 +240,10 @@ export class LineTracker {
       skuId: sku?.id ?? null,
       skuName: sku?.name ?? null,
       lot: sku?.lot ?? null,
-      lane: (sku?.lane ?? null) as LaneId | null,
+      lane: this.route(sku, approval),
       counted: track.counted,
+      approval,
+      similarity,
     };
   }
 }

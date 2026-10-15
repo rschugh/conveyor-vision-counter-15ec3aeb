@@ -15,6 +15,7 @@ import { detectFrame, loadDetector, type VisionModel } from "@/lib/detector";
 import { LineTracker } from "@/lib/tracker";
 import { ConveyorSimulator, itemsToDetections, type SimItem } from "@/lib/simulator";
 import { dominantColor, sampleBackground } from "@/lib/color";
+import { computeSignature } from "@/lib/signature";
 import {
   FRAME_H,
   FRAME_W,
@@ -25,7 +26,7 @@ import {
   TICK_MS,
 } from "@/lib/theme";
 import {
-  LANES,
+  LANE_ORDER,
   type EnrichedDetection,
   type FeedSource,
   type LaneId,
@@ -76,7 +77,7 @@ function drawBelt(
     ctx.shadowColor = "rgba(0,0,0,0.5)";
     ctx.shadowBlur = 14;
     ctx.shadowOffsetY = 6;
-    ctx.fillStyle = item.colorHex;
+    ctx.fillStyle = item.renderHex ?? item.colorHex;
     ctx.beginPath();
     ctx.roundRect(item.x, item.y, item.w, item.h, 10);
     ctx.fill();
@@ -131,8 +132,8 @@ function drawOverlay(
 ): void {
   const stripH = 52;
   const stripY = FRAME_H - stripH;
-  const cellW = FRAME_W / LANES.length;
-  LANES.forEach((lane, index) => {
+  const cellW = FRAME_W / LANE_ORDER.length;
+  LANE_ORDER.forEach((lane, index) => {
     const x = index * cellW;
     ctx.fillStyle = "rgba(10,14,14,0.5)";
     ctx.fillRect(x, stripY, cellW, stripH);
@@ -170,7 +171,14 @@ function drawOverlay(
   ctx.fillText(label, 23, linePx - 9);
 
   for (const track of tracks) {
-    const color = track.counted ? OVERLAY.counted : OVERLAY.tracking;
+    const color =
+      track.approval === "rejected"
+        ? OVERLAY.reject
+        : track.approval === "approved"
+          ? OVERLAY.approved
+          : track.counted
+            ? OVERLAY.counted
+            : OVERLAY.tracking;
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.strokeRect(track.x, track.y, track.w, track.h);
@@ -194,7 +202,16 @@ function drawOverlay(
     const primary = track.skuId
       ? `${track.skuId} · ${track.lot ?? "—"}`
       : `UNCLASSIFIED · ${track.class}`;
-    const secondary = `${track.colorName} · ${Math.round(track.score * 100)}%`;
+    const verdict =
+      track.approval === "rejected"
+        ? "REJECT"
+        : track.approval === "approved"
+          ? "PASS"
+          : "UNVERIFIED";
+    const secondary =
+      track.similarity !== null
+        ? `${track.colorName} · ${verdict} ${Math.round(track.similarity * 100)}%`
+        : `${track.colorName} · ${Math.round(track.score * 100)}%`;
 
     ctx.font = `600 14px ${MONO}`;
     const w1 = ctx.measureText(primary).width;
@@ -247,6 +264,7 @@ export function CameraStage() {
   const catalogRef = useRef<Sku[]>(state.catalog);
   const lineYRef = useRef(state.lineY);
   const laneCountsRef = useRef(state.totals.byLane);
+  const thresholdRef = useRef(state.approvalThreshold);
 
   const [busy, setBusy] = useState(false);
 
@@ -270,6 +288,10 @@ export function CameraStage() {
   useEffect(() => {
     laneCountsRef.current = state.totals.byLane;
   }, [state.totals]);
+
+  useEffect(() => {
+    thresholdRef.current = state.approvalThreshold;
+  }, [state.approvalThreshold]);
 
   useEffect(() => {
     trackerRef.current = new LineTracker();
@@ -334,20 +356,22 @@ export function CameraStage() {
               const background = sampleBackground(image);
               const scale = SAMPLE_W / FRAME_W;
               enriched = detections.map((detection) => {
+                const region = {
+                  x: detection.bbox[0] * scale,
+                  y: detection.bbox[1] * scale,
+                  w: detection.bbox[2] * scale,
+                  h: detection.bbox[3] * scale,
+                };
                 const match = dominantColor(
                   image,
-                  [
-                    detection.bbox[0] * scale,
-                    detection.bbox[1] * scale,
-                    detection.bbox[2] * scale,
-                    detection.bbox[3] * scale,
-                  ],
+                  [region.x, region.y, region.w, region.h],
                   background,
                 );
                 return {
                   ...detection,
                   colorHex: match.hex,
                   colorName: match.name,
+                  signature: computeSignature(image, region, background),
                 };
               });
             } catch {
@@ -362,6 +386,7 @@ export function CameraStage() {
             FRAME_H,
             lineYRef.current,
             catalogRef.current,
+            thresholdRef.current,
           );
 
           drawOverlay(feedCtx, result.tracks, lineYRef.current, laneCountsRef.current);
@@ -628,6 +653,14 @@ export function CameraStage() {
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2.5 border" style={{ borderColor: OVERLAY.counted }} />
           Counted
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2.5 border" style={{ borderColor: OVERLAY.approved }} />
+          Approved
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2.5 border" style={{ borderColor: OVERLAY.reject }} />
+          Rejected
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span

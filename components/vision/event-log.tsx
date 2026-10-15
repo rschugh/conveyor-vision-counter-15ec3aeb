@@ -29,6 +29,21 @@ function Row({ event }: { event: CountEvent }) {
         </span>
       </span>
       <span className="flex items-center gap-1.5">
+        {event.approval === "rejected" ? (
+          <Tag
+            color="#c3342b"
+            title={`Rejected — ${Math.round((event.similarity ?? 0) * 100)}% match`}
+          >
+            REJECT
+          </Tag>
+        ) : event.approval === "approved" ? (
+          <Tag
+            color="#2e8b57"
+            title={`Approved — ${Math.round((event.similarity ?? 0) * 100)}% match`}
+          >
+            PASS
+          </Tag>
+        ) : null}
         {event.lot ? <Tag>{event.lot}</Tag> : null}
         {event.lane ? (
           <Tag color={LANE_COLORS[event.lane]} title={`Routed to lane ${event.lane}`}>
