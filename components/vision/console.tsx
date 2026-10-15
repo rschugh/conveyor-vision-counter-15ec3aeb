@@ -1,5 +1,6 @@
 "use client";
 
+import { ApprovalPanel } from "./approval-panel";
 import { CameraStage } from "./camera-stage";
 import { CatalogPanel } from "./catalog-panel";
 import { EventLog } from "./event-log";
@@ -17,8 +18,12 @@ const PIPELINE = [
     body: "Each item keeps a stable ID as it travels, so a single item is never counted twice.",
   },
   {
+    lead: "Approve",
+    body: "Upload a reference photo per SKU. Each live item is compared to it and rejected when it drifts off-spec.",
+  },
+  {
     lead: "Count and route",
-    body: "Crossing the count line records the SKU and lot, then adds it to the matching lane.",
+    body: "Crossing the count line records the SKU, lot and verdict, then routes it to its lane or the reject lane.",
   },
 ];
 
@@ -32,7 +37,8 @@ export function Console() {
           </h1>
           <p className="mt-1 text-sm leading-relaxed text-steel">
             Point a camera at the belt. Every item is counted, matched to a SKU
-            and lot, and segregated into its output lane — live, on the device.
+            and lot, checked against its approved sample, and segregated into its
+            output lane — live, on the device.
           </p>
         </div>
         <p className="border border-hair bg-panel px-3 py-2 font-mono text-[0.6875rem] leading-relaxed text-steel">
@@ -46,6 +52,7 @@ export function Console() {
         <div className="flex min-w-0 flex-col gap-3">
           <KpiStrip />
           <CameraStage />
+          <ApprovalPanel />
           <CatalogPanel />
         </div>
 
@@ -58,7 +65,7 @@ export function Console() {
 
       <footer className="border border-hair bg-panel px-4 py-3">
         <span className="label-caps">How the count works</span>
-        <dl className="mt-2 grid gap-3 sm:grid-cols-3">
+        <dl className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {PIPELINE.map((step) => (
             <div key={step.lead} className="border-t-2 border-safety/70 pt-2">
               <dt className="font-heading text-sm font-semibold text-ink">{step.lead}</dt>

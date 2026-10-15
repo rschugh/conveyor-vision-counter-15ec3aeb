@@ -3,6 +3,7 @@ import type { Sku } from "./types";
 /**
  * Starting catalog. Object classes come from the on-device COCO-SSD model;
  * colour is what separates variants that share a class (e.g. three bottle sizes).
+ * Each SKU starts without a reference photo until one is uploaded and approved.
  */
 export const SEED_SKUS: Sku[] = [
   {
@@ -14,6 +15,7 @@ export const SEED_SKUS: Sku[] = [
     colorHex: "#c98a2b",
     lane: "A",
     enabled: true,
+    reference: null,
   },
   {
     id: "SKU-1043",
@@ -24,6 +26,7 @@ export const SEED_SKUS: Sku[] = [
     colorHex: "#2e8b57",
     lane: "B",
     enabled: true,
+    reference: null,
   },
   {
     id: "SKU-1044",
@@ -34,6 +37,7 @@ export const SEED_SKUS: Sku[] = [
     colorHex: "#2aa6c4",
     lane: "C",
     enabled: true,
+    reference: null,
   },
   {
     id: "SKU-2210",
@@ -44,6 +48,7 @@ export const SEED_SKUS: Sku[] = [
     colorHex: "#f2f3f0",
     lane: "A",
     enabled: true,
+    reference: null,
   },
   {
     id: "SKU-2211",
@@ -54,6 +59,7 @@ export const SEED_SKUS: Sku[] = [
     colorHex: "#c3342b",
     lane: "B",
     enabled: true,
+    reference: null,
   },
   {
     id: "SKU-3305",
@@ -64,6 +70,7 @@ export const SEED_SKUS: Sku[] = [
     colorHex: "#2c6bb3",
     lane: "C",
     enabled: true,
+    reference: null,
   },
   {
     id: "SKU-4401",
@@ -74,6 +81,7 @@ export const SEED_SKUS: Sku[] = [
     colorHex: "#6d4aa6",
     lane: "B",
     enabled: true,
+    reference: null,
   },
   {
     id: "SKU-5502",
@@ -84,6 +92,7 @@ export const SEED_SKUS: Sku[] = [
     colorHex: "#c9cfcb",
     lane: "A",
     enabled: true,
+    reference: null,
   },
   {
     id: "SKU-7701",
@@ -94,9 +103,13 @@ export const SEED_SKUS: Sku[] = [
     colorHex: "#2aa6c4",
     lane: "C",
     enabled: true,
+    reference: null,
   },
 ];
 
 export function cloneCatalog(catalog: Sku[] = SEED_SKUS): Sku[] {
-  return catalog.map((sku) => ({ ...sku }));
+  return catalog.map((sku) => ({
+    ...sku,
+    reference: sku.reference ? { ...sku.reference } : null,
+  }));
 }

@@ -1,4 +1,14 @@
 import type { EnrichedDetection, Sku } from "./types";
+import {
+  jitterSignature,
+  offSpecSignature,
+  signatureFromRgb,
+  type Signature,
+} from "./signature";
+import { hexToRgb } from "./color";
+
+/** Share of simulated items that come down the belt off-spec. */
+const DEFECT_RATE = 0.16;
 
 export interface SimItem {
   id: number;
@@ -8,16 +18,21 @@ export interface SimItem {
   h: number;
   colorHex: string;
   colorName: string;
+  /** Colour actually painted on the belt (differs for off-spec items). */
+  renderHex: string;
   detectClass: string;
   skuId: string;
   label: string;
   score: number;
+  signature: Signature;
 }
 
 /**
  * Fallback feed used when no camera is attached or the vision model cannot
  * download. It produces the same enriched detections the real pipeline does,
- * so tracking, counting and segregation behave identically.
+ * so tracking, counting, approval and segregation behave identically. When a
+ * SKU has an approved golden sample, simulated items are matched against it and
+ * a share are deliberately rendered off-spec so rejections show up live.
  */
 export class ConveyorSimulator {
   private items: SimItem[] = [];
@@ -68,6 +83,21 @@ export class ConveyorSimulator {
     const margin = width * 0.14;
     const x = margin + Math.random() * Math.max(1, width - margin * 2 - w);
 
+    const approved = sku.reference?.verdict === "approved";
+    const defect = approved && Math.random() < DEFECT_RATE;
+
+    let signature: Signature;
+    if (approved && sku.reference) {
+      signature = defect
+        ? offSpecSignature()
+        : jitterSignature(sku.reference.signature);
+    } else {
+      signature = signatureFromRgb(hexToRgb(sku.colorHex));
+    }
+
+    const renderHex =
+      defect && signature.swatches[0] ? signature.swatches[0] : sku.colorHex;
+
     return {
       id: this.nextId++,
       x,
@@ -76,10 +106,12 @@ export class ConveyorSimulator {
       h,
       colorHex: sku.colorHex,
       colorName: sku.colorName,
+      renderHex,
       detectClass: sku.detectClass,
       skuId: sku.id,
       label: sku.name,
       score: 0.82 + Math.random() * 0.14,
+      signature,
     };
   }
 }
@@ -91,5 +123,6 @@ export function itemsToDetections(items: SimItem[]): EnrichedDetection[] {
     bbox: [item.x, item.y, item.w, item.h] as [number, number, number, number],
     colorHex: item.colorHex,
     colorName: item.colorName,
+    signature: item.signature,
   }));
 }
