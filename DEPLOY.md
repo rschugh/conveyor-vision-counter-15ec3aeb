@@ -8,6 +8,22 @@ process behind a reverse proxy is all the server needs.
 allow on a secure origin. `http://<server-ip>` will show the simulated belt but the
 camera button will not work. Use a domain with a TLS certificate.
 
+## Quick path — one script
+
+On a fresh Ubuntu 22.04 / 24.04 server, with a domain already pointing at its IP:
+
+```bash
+sudo bash scripts/vps-setup.sh conveyor.example.com conveyor-vision-source.zip
+```
+
+That installs nginx, Node 22, bun and pm2, unpacks the code into
+`/var/www/conveyor`, builds it, starts it under pm2 and requests a Let's Encrypt
+certificate. Pass a third argument (your email) to receive expiry notices. Re-running
+it keeps the existing install and just rebuilds.
+
+The manual steps below do the same thing; use them if you want to see each stage or
+if your server is not Ubuntu.
+
 ## 1. Server packages
 
 Ubuntu 22.04 / 24.04:
