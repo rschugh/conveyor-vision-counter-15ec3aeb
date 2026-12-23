@@ -6,6 +6,7 @@ import type {
   CountEvent,
   FeedSource,
   LineState,
+  LotTallyRow,
   ModelStatus,
   Sku,
   SkuReference,
@@ -31,6 +32,7 @@ function initialState(): LineState {
     catalog: cloneCatalog(),
     totals: emptyTotals(),
     events: [],
+    lotTally: {},
     tracks: [],
     fps: 0,
     modelStatus: "idle",
@@ -154,15 +156,44 @@ class LineStore {
     const newestFirst = [...events].reverse();
     this.patch({
       totals,
+      lotTally: this.accumulateLots(events),
       events: [...newestFirst, ...this.state.events].slice(0, MAX_EVENTS),
       lastEventAt: events[events.length - 1].at,
     });
+  }
+
+  /** Folds a batch of count events into the per-lot verdict breakdown. */
+  private accumulateLots(events: CountEvent[]): Record<string, LotTallyRow> {
+    const next: Record<string, LotTallyRow> = {};
+    for (const [key, row] of Object.entries(this.state.lotTally)) {
+      next[key] = { ...row };
+    }
+    for (const event of events) {
+      const key = event.lot ?? "Unclassified";
+      const row = next[key] ?? {
+        lot: key,
+        skuId: event.skuId,
+        skuName: event.skuName,
+        lane: event.lane,
+        total: 0,
+        approved: 0,
+        rejected: 0,
+        unverified: 0,
+      };
+      row.total += 1;
+      if (event.approval === "approved") row.approved += 1;
+      else if (event.approval === "rejected") row.rejected += 1;
+      else row.unverified += 1;
+      next[key] = row;
+    }
+    return next;
   }
 
   resetCounts(): void {
     this.patch({
       totals: emptyTotals(),
       events: [],
+      lotTally: {},
       tracks: [],
       lastEventAt: null,
       startedAt: Date.now(),

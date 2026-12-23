@@ -148,7 +148,8 @@
         "Multi-device sync",
         "Archiving or deleting old sessions"
       ],
-      "status": "todo"
+      "status": "done",
+      "completed_by": "2a8785a1-ea48-4d3f-9254-cbaec140621c"
     },
     {
       "id": "p7",
@@ -318,6 +319,41 @@
         "A barcode read off the belt overrides the colour-based SKU guess",
         "An item whose barcode does not match its declared SKU is flagged",
         "Unknown barcodes are logged without stopping the count"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "p15",
+      "title": "Store records and print lot slips",
+      "goal": "An operator can save a shift's per-lot approved and rejected counts to the database, find it later by date, and print a lot disposition slip carrying the company letterhead.",
+      "build": [
+        "company, lot_runs and lot_run_lines tables with migrations and seed",
+        "GET/POST /api/lot-runs, GET/DELETE /api/lot-runs/[id], GET/PUT /api/company",
+        "Save shift panel in the console with shift note and slip link",
+        "/records page grouped by day with date filter, delete and company admin form",
+        "/records/[id] printable slip with responsive stacked rows on phone"
+      ],
+      "acceptance": [
+        "Saving a shift stores one row per lot with approved, rejected and unverified counts",
+        "/records lists saved shifts grouped by day, filterable by date",
+        "Opening a record shows a printable slip with company letterhead, logo and address",
+        "Company name, address, contact and logo can be edited and appear on the next slip"
+      ],
+      "status": "done",
+      "completed_by": "2a8785a1-ea48-4d3f-9254-cbaec140621c"
+    },
+    {
+      "id": "p16",
+      "title": "Export lot slips to CSV",
+      "goal": "A shift lead can download a saved lot record as a spreadsheet for the daily report.",
+      "build": [
+        "GET /api/lot-runs/[id]/export returning text/csv",
+        "Export button on the slip page",
+        "Filename includes the slip number and record date"
+      ],
+      "acceptance": [
+        "A CSV download of a saved record opens in a spreadsheet with one row per lot",
+        "The export includes approved, rejected and unverified columns and a totals row"
       ],
       "status": "todo"
     }

@@ -129,3 +129,25 @@
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Printed lot slip: drop the console chrome, keep the document only. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .slip-sheet {
+    border: 0 !important;
+    padding: 0 !important;
+  }
+}

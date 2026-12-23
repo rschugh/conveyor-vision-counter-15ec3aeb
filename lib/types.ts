@@ -115,6 +115,18 @@ export interface CountEvent {
   similarity: number | null;
 }
 
+/** Per-lot verdict breakdown for the current shift, ready to be saved. */
+export interface LotTallyRow {
+  lot: string;
+  skuId: string | null;
+  skuName: string;
+  lane: LaneId | null;
+  total: number;
+  approved: number;
+  rejected: number;
+  unverified: number;
+}
+
 export interface Totals {
   total: number;
   unclassified: number;
@@ -134,6 +146,8 @@ export interface LineState {
   catalog: Sku[];
   totals: Totals;
   events: CountEvent[];
+  /** Per-lot approved / rejected breakdown for this shift. */
+  lotTally: Record<string, LotTallyRow>;
   tracks: TrackSnapshot[];
   fps: number;
   modelStatus: ModelStatus;

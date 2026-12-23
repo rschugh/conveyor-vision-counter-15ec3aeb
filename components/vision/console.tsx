@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ApprovalPanel } from "./approval-panel";
 import { CameraStage } from "./camera-stage";
 import { CatalogPanel } from "./catalog-panel";
@@ -8,6 +9,7 @@ import { KpiStrip } from "./kpi-strip";
 import { LaneBoard } from "./lane-board";
 import { ProductStudio } from "./product-studio";
 import { TallyPanel } from "./tally-panel";
+import { SaveShift } from "@/components/records/save-shift";
 
 const PIPELINE = [
   {
@@ -43,6 +45,12 @@ export function Console() {
           </p>
         </div>
         <div className="flex flex-wrap items-start gap-3">
+          <Link
+            href="/records"
+            className="inline-flex min-h-11 items-center border border-hair bg-panel px-3 py-2 font-mono text-[0.6875rem] leading-relaxed text-ink transition-colors hover:bg-safety/10"
+          >
+            Records and slips
+          </Link>
           <p className="border border-hair bg-panel px-3 py-2 font-mono text-[0.6875rem] leading-relaxed text-steel">
             Runs on-device
             <br />
@@ -69,6 +77,7 @@ export function Console() {
 
         <aside className="flex min-w-0 flex-col gap-3">
           <TallyPanel />
+          <SaveShift />
           <LaneBoard />
           <EventLog />
         </aside>
