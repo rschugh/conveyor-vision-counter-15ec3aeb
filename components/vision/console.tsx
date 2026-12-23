@@ -59,13 +59,18 @@ export function Console() {
             <br />
             no video leaves the browser
           </p>
-          <a
-            href="/conveyor-vision-source-v3.zip"
-            download="conveyor-vision-source-v3.zip"
-            className="inline-flex min-h-11 items-center border border-hair bg-panel px-3 py-2 font-mono text-[0.6875rem] leading-relaxed text-ink underline decoration-safety decoration-2 underline-offset-4 transition-colors hover:bg-safety/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-safety"
-          >
-            Download source (.zip)
-          </a>
+          <div className="flex flex-col gap-1">
+            <a
+              href="/conveyor-vision-source-v3.zip"
+              download="conveyor-vision-source-v3.zip"
+              className="inline-flex min-h-11 items-center border border-hair bg-panel px-3 py-2 font-mono text-[0.6875rem] leading-relaxed text-ink underline decoration-safety decoration-2 underline-offset-4 transition-colors hover:bg-safety/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-safety"
+            >
+              Download source (.zip)
+            </a>
+            <span className="max-w-[13rem] font-mono text-[0.625rem] leading-snug text-steel">
+              Zipped from the code running now, on every download
+            </span>
+          </div>
         </div>
       </header>
 

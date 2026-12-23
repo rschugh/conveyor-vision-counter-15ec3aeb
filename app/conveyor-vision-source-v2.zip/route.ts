@@ -1,10 +1,12 @@
 import { serveSourceArchive } from "@/lib/source-archive";
 
 /**
- * Same archive under the versioned name shown in the UI and docs, so the
- * download works whichever link a visitor follows.
+ * Earlier versioned name, kept working so a previously shared link still
+ * downloads the current source.
  */
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const runtime = "nodejs";
 
 export async function GET(): Promise<Response> {
   return serveSourceArchive();

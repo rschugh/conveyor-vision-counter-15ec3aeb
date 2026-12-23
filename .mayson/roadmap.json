@@ -450,6 +450,27 @@
       ],
       "status": "done",
       "completed_by": "5a8afef9-f7f5-4c59-8703-e71c354dba5c"
+    },
+    {
+      "id": "p22",
+      "title": "Make source download self-updating",
+      "goal": "An owner who downloads the source always gets the code that is running right now, without anyone re-running a packaging step.",
+      "why": "The archive was a committed blob refreshed by hand, so it could serve stale code.",
+      "build": [
+        "Zip the source tree on demand inside the download route with an mtime-fingerprint cache",
+        "Serve all archive links as dynamic no-store responses",
+        "Keep the prebuilt blob as a fallback for hosts without the source tree"
+      ],
+      "acceptance": [
+        "Downloading the archive right after a code change includes that change",
+        "No manual re-zip step is needed after edits",
+        "The download still works from every old archive link"
+      ],
+      "out_of_scope": [
+        "Versioned archive names per release"
+      ],
+      "status": "done",
+      "completed_by": "5c9372ed-4b57-4114-8f72-8b349ab9753c"
     }
   ]
 }
