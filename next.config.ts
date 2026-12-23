@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/conveyor-vision-source.zip": ["./assets/**"],
     "/conveyor-vision-source-v2.zip": ["./assets/**"],
+    "/conveyor-vision-source-v3.zip": ["./assets/**"],
   },
 };
 

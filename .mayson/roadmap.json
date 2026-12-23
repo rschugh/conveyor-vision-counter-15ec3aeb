@@ -394,6 +394,23 @@
       ],
       "status": "done",
       "completed_by": "aa085809-a6a4-4ff8-95c0-9818f13e47c2"
+    },
+    {
+      "id": "p19",
+      "title": "Refresh downloadable source archive",
+      "goal": "An owner who downloads the source gets an archive that matches the code running today, including the Admin tabs, product approval, product studio and per-lot slips.",
+      "build": [
+        "Rebuild assets/conveyor-vision-source.bin from the current working tree",
+        "Serve it under a new versioned route and filename",
+        "Point the console download link and deployment docs at the new name"
+      ],
+      "acceptance": [
+        "Downloading the source link yields a zip that matches the current code",
+        "The archive carries a new version name so an older copy is never mistaken for the current one",
+        "The download contains no secrets, database file or build output"
+      ],
+      "status": "done",
+      "completed_by": "e50b0fd5-0c14-4110-85a0-70913684698f"
     }
   ]
 }

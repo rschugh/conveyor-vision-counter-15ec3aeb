@@ -13,7 +13,7 @@ const ARCHIVE_PATH = path.join(
   "conveyor-vision-source.bin",
 );
 
-export const ARCHIVE_FILENAME = "conveyor-vision-source-v2.zip";
+export const ARCHIVE_FILENAME = "conveyor-vision-source-v3.zip";
 
 export async function serveSourceArchive(): Promise<Response> {
   try {

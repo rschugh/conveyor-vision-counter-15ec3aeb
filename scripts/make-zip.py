@@ -3,7 +3,9 @@
 
 The archive is written to assets/ (NOT public/) because the deployment
 pipeline strips *.zip files from public/ static assets. It is served to
-visitors by the route handler at app/conveyor-vision-source.zip/route.ts.
+visitors by the route handlers at
+app/conveyor-vision-source-v3.zip/route.ts (and the older v2 and unversioned
+aliases). Re-run this script after any code change so the download stays current.
 """
 from __future__ import annotations
 

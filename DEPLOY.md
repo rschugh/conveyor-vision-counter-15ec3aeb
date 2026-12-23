@@ -13,14 +13,14 @@ camera button will not work. Use a domain with a TLS certificate.
 On a fresh Ubuntu 22.04 / 24.04 server, with a domain already pointing at its IP:
 
 ```bash
-sudo bash scripts/vps-setup.sh conveyor.example.com conveyor-vision-source-v2.zip
+sudo bash scripts/vps-setup.sh conveyor.example.com conveyor-vision-source-v3.zip
 ```
 
 The second argument is the name of the archive you downloaded — rename it on the
 server if yours is different. Confirm the script is inside before you start:
 
 ```bash
-unzip -l conveyor-vision-source-v2.zip | grep vps-setup.sh
+unzip -l conveyor-vision-source-v3.zip | grep vps-setup.sh
 # must print:  conveyor-vision/scripts/vps-setup.sh
 ```
 
@@ -57,7 +57,7 @@ need a GitHub personal access token or an SSH deploy key):
 ```bash
 sudo mkdir -p /var/www/conveyor
 # option A — from a zip you uploaded
-sudo unzip conveyor-vision-source-v2.zip -d /var/www/
+sudo unzip conveyor-vision-source-v3.zip -d /var/www/
 sudo mv /var/www/conveyor-vision/* /var/www/conveyor/
 sudo chown -R "$USER":"$USER" /var/www/conveyor
 
@@ -130,7 +130,9 @@ Open `https://your-domain.com`, click **Start camera**, and allow camera access.
 - The source archive is served by the app itself from
   `assets/conveyor-vision-source.bin` (kept out of `public/` because the
   deployment pipeline strips `*.zip` static assets). It answers at both
-  `/conveyor-vision-source.zip` and `/conveyor-vision-source-v2.zip`, and the
-  console header has a **Download source** link to it. Rebuild it with
-  `python3 scripts/make-zip.py`. Anyone with the link can download your source —
-  delete the two routes and the archive once you have your copy.
+  `/conveyor-vision-source.zip`, `/conveyor-vision-source-v2.zip` and the current
+  `/conveyor-vision-source-v3.zip`, and the
+  console header has a **Download source** link to the current one. Rebuild it with
+  `python3 scripts/make-zip.py` after any code change, so the download matches the
+  app. Anyone with the link can download your source — delete the routes and the
+  archive once you have your copy.
