@@ -156,6 +156,20 @@ export function RecordsBoard() {
                             saved {formatTime(run.savedAt)} · {run.lines.length} lots ·{" "}
                             {run.total} items
                           </p>
+                          {run.lines.length > 0 ? (
+                            <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-[0.625rem] text-steel">
+                              <span>Lot slips</span>
+                              {run.lines.map((line) => (
+                                <a
+                                  key={line.id}
+                                  href={`/records/${run.id}/lots/${line.id}`}
+                                  className="text-ink underline decoration-safety decoration-2 underline-offset-2 transition-colors hover:text-steel"
+                                >
+                                  {line.lot}
+                                </a>
+                              ))}
+                            </p>
+                          ) : null}
                         </div>
                         <div className="flex flex-wrap items-center gap-3 sm:justify-end">
                           <span className="font-mono text-[0.625rem] text-pass">

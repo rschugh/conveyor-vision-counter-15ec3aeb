@@ -356,6 +356,24 @@
         "The export includes approved, rejected and unverified columns and a totals row"
       ],
       "status": "todo"
+    },
+    {
+      "id": "p17",
+      "title": "Print one slip per lot",
+      "goal": "An operator can print a separate slip for a single lot showing the product name, item count, approved and rejected quantities.",
+      "build": [
+        "New route /records/[id]/lots/[lineId] rendering a single-lot slip sheet",
+        "Print button with a custom label on the lot slip",
+        "Per-lot links in the record slip table, the mobile lot list and the records list cards"
+      ],
+      "acceptance": [
+        "Each lot row on a record slip links to its own lot slip page",
+        "The lot slip shows product name, items counted, approved, rejected and yield with the company letterhead",
+        "Printing a lot slip prints only that lot",
+        "The records list links straight to each lot slip"
+      ],
+      "status": "done",
+      "completed_by": "dedd7536-dbc6-4e44-b70b-0621b8636133"
     }
   ]
 }

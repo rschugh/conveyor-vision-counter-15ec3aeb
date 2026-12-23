@@ -111,7 +111,12 @@ export default async function SlipPage({
             {run.lines.map((line) => (
               <li key={line.id} className="border-b border-hair py-3">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-mono text-xs text-ink">{line.lot}</span>
+                  <Link
+                    href={`/records/${run.id}/lots/${line.id}`}
+                    className="font-mono text-xs text-ink underline decoration-safety decoration-2 underline-offset-4"
+                  >
+                    {line.lot}
+                  </Link>
                   <span className="font-heading text-sm font-semibold tabular text-ink">
                     {line.total}
                   </span>
@@ -160,7 +165,15 @@ export default async function SlipPage({
           <tbody>
             {run.lines.map((line) => (
               <tr key={line.id}>
-                <td className={`${CELL} font-mono text-xs`}>{line.lot}</td>
+                <td className={`${CELL} font-mono text-xs`}>
+                  {line.lot}
+                  <Link
+                    href={`/records/${run.id}/lots/${line.id}`}
+                    className="no-print mt-0.5 block text-[0.625rem] text-steel underline decoration-safety decoration-2 underline-offset-2 transition-colors hover:text-ink"
+                  >
+                    Lot slip
+                  </Link>
+                </td>
                 <td className={CELL}>
                   <span className="block text-sm">{line.skuName}</span>
                   <span className="block font-mono text-[0.625rem] text-steel">
