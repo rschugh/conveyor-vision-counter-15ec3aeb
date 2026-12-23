@@ -14,7 +14,14 @@ Ubuntu 22.04 / 24.04:
 
 ```bash
 sudo apt update
-sudo apt install -y nodejs npm nginx certbot python3-certbot-nginx unzip
+sudo apt install -y nginx certbot python3-certbot-nginx unzip curl
+
+# Next.js 16 needs Node >= 20.9. The nodejs package in Ubuntu 22.04 (12.x)
+# and 24.04 (18.x) is too old, so install Node 22 from NodeSource:
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+node -v   # must print v20.9.0 or higher
+
 curl -fsSL https://bun.sh/install | bash   # bun is used only for installing deps
 ```
 
@@ -28,6 +35,7 @@ sudo mkdir -p /var/www/conveyor
 # option A — from a zip you uploaded
 sudo unzip conveyor-vision-source.zip -d /var/www/
 sudo mv /var/www/conveyor-vision/* /var/www/conveyor/
+sudo chown -R "$USER":"$USER" /var/www/conveyor
 
 # option B — clone
 sudo git clone https://github.com/<owner>/<repo>.git /var/www/conveyor
@@ -39,6 +47,7 @@ sudo chown -R "$USER":"$USER" /var/www/conveyor
 ```bash
 cd /var/www/conveyor
 echo "APP_BASE_URL=https://your-domain.com" > .env   # used for shared-link previews
+export PATH="$HOME/.bun/bin:$PATH"                   # bun installs into ~/.bun/bin
 bun install
 node node_modules/.bin/next build                    # build with node, never bun
 ```
