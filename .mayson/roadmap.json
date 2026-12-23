@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "app_type": "internal-tool",
+  "vision": "A warehouse fulfillment console that uses live camera detection to count SKUs moving through lanes, flag mismatches, and let a shift lead approve tallies with a signed audit trail.",
+  "phases": [
+    {
+      "id": "p1",
+      "title": "Ship live vision console",
+      "goal": "An operator can start a simulated or camera feed and watch detected SKUs appear on the lane board in real time.",
+      "why": "This is the core loop the whole tool depends on; without live detection nothing else matters.",
+      "build": [
+        "`app/page.tsx` console layout with camera stage, lane board and KPI strip",
+        "`components/vision/camera-stage.tsx` video/canvas stage with detection overlay",
+        "`lib/detector.ts` and `lib/tracker.ts` detection and lane assignment logic",
+        "`lib/simulator.ts` deterministic simulated feed for demos and tests",
+        "Empty state when no feed is running and error state when the camera is unavailable"
+      ],
+      "acceptance": [
+        "Starting the simulator shows moving items on the camera stage",
+        "Each detected item is assigned to a lane on the lane board",
+        "Stopping the feed clears the stage and shows the idle empty state",
+        "KPI strip updates item count and lane totals while the feed runs"
+      ],
+      "out_of_scope": [
+        "Real ML model weights and GPU inference",
+        "Persisting session data across reloads"
+      ],
+      "status": "done",
+      "completed_by": "8b6304de-23e8-458d-8b21-aa18f4b81001"
+    },
+    {
+      "id": "p2",
+      "title": "Add SKU catalog and lane rules",
+      "goal": "An operator can see the SKU catalog with colors and expected counts, and lane assignments follow those rules.",
+      "why": "Counting only makes sense against expected SKUs and lane targets.",
+      "build": [
+        "`lib/sku-catalog.ts` with SKU id, name, color and expected quantity per lane",
+        "`components/vision/catalog-panel.tsx` list with color swatches via `lib/color.ts`",
+        "Lane board cells show detected vs expected counts",
+        "Unknown-SKU warning state when a detection does not match the catalog"
+      ],
+      "acceptance": [
+        "Catalog panel lists every SKU with its color swatch and expected count",
+        "Lane board shows detected and expected counts side by side",
+        "A detection outside the catalog surfaces an unknown-SKU warning",
+        "Editing a SKU's expected count updates the lane board target"
+      ],
+      "out_of_scope": [
+        "Bulk CSV import of SKUs",
+        "SKU images or barcode scanning"
+      ],
+      "status": "done",
+      "completed_by": "8b6304de-23e8-458d-8b21-aa18f4b81001"
+    },
+    {
+      "id": "p3",
+      "title": "Approve tallies with signatures",
+      "goal": "A shift lead can review the tally, approve or reject it, and attach a signature to the decision.",
+      "why": "Approval is the moment the count becomes an official record for the shift.",
+      "build": [
+        "`components/vision/tally-panel.tsx` summary with per-lane variance",
+        "`components/vision/approval-panel.tsx` approve/reject controls with reason field",
+        "`lib/approval.ts` state machine for pending/approved/rejected",
+        "`lib/signature.ts` operator signature capture and validation",
+        "Inline validation when rejecting without a reason"
+      ],
+      "acceptance": [
+        "Approving a tally records approver name, timestamp and signature",
+        "Rejecting without a reason shows an inline error",
+        "Variance over the threshold highlights the affected lanes in red",
+        "Approved tallies lock further edits to the count"
+      ],
+      "out_of_scope": [
+        "User accounts and server-side permission checks",
+        "Multi-approver sign-off chains"
+      ],
+      "status": "done",
+      "completed_by": "8b6304de-23e8-458d-8b21-aa18f4b81001"
+    },
+    {
+      "id": "p4",
+      "title": "Log events and show KPIs",
+      "goal": "An operator can scroll the event log to see every detection, mismatch and approval with timestamps.",
+      "why": "The audit trail is what makes the console trustworthy during a shift review.",
+      "build": [
+        "`lib/store.ts` event log state with typed events from `lib/types.ts`",
+        "`components/vision/event-log.tsx` reverse-chronological list with severity badges",
+        "`components/vision/kpi-strip.tsx` throughput, accuracy and open-variance metrics",
+        "`components/vision/console.tsx` wiring store to panels",
+        "Empty state for a shift with no events yet"
+      ],
+      "acceptance": [
+        "Every approval and rejection appears in the event log with a timestamp",
+        "KPIs recalculate when a new detection or approval arrives",
+        "Clearing the session resets the log and shows the empty state",
+        "Event log auto-scrolls or pins to newest entries"
+      ],
+      "out_of_scope": [
+        "Server-side event persistence",
+        "Exporting the log"
+      ],
+      "status": "done",
+      "completed_by": "8b6304de-23e8-458d-8b21-aa18f4b81001"
+    },
+    {
+      "id": "p5",
+      "title": "Document cloning and local setup",
+      "goal": "A new developer can clone the repo, install dependencies and run the console locally from the README alone.",
+      "why": "Anyone joining the project needs a working local environment before they can contribute.",
+      "build": [
+        "README quickstart with `git clone`, install command and `bun dev`",
+        "`.env.example` documented with each variable's purpose",
+        "Section explaining simulator mode vs real camera mode",
+        "Troubleshooting notes for missing env vars and camera permissions"
+      ],
+      "acceptance": [
+        "Following the README from a fresh clone starts the app locally",
+        "Every variable in `.env.example` is explained in the README",
+        "A reader can tell how to switch between simulator and camera mode"
+      ],
+      "out_of_scope": [
+        "Deployment and CI setup",
+        "Contributor style guide"
+      ],
+      "status": "done",
+      "completed_by": "8b6304de-23e8-458d-8b21-aa18f4b81001"
+    },
+    {
+      "id": "p6",
+      "title": "Save sessions and reload history",
+      "goal": "An operator can close the browser, reopen the console and see their previous shift session with counts and approvals intact.",
+      "why": "Right now a refresh loses the shift; nothing downstream (reports, exports, audit) is possible without durable sessions.",
+      "build": [
+        "`sessions` table or store with id, started_at, ended_at, status, operator_name and totals",
+        "`/sessions` list page showing date, lane totals and approval status",
+        "`/sessions/[id]` detail page reusing the tally panel and event log read-only",
+        "Auto-save on every detection batch and approval",
+        "Loading skeleton and empty state on `/sessions`",
+        "Error state when a save fails, with a retry action"
+      ],
+      "acceptance": [
+        "Approving a tally and reloading the page keeps the approval and signature",
+        "`/sessions` lists the shift with its lane totals and status",
+        "Opening a session shows its event log read-only with no edit controls",
+        "A failed save shows an error with a working retry button"
+      ],
+      "out_of_scope": [
+        "Multi-device sync",
+        "Archiving or deleting old sessions"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "p7",
+      "title": "Add sign-in for the team",
+      "goal": "Team members sign in with email and password and only see their own organization's sessions.",
+      "why": "Sessions now hold real shift data; access needs to be tied to a person before permissions or exports are safe.",
+      "build": [
+        "Sign-in and sign-up pages using email/password",
+        "Session middleware protecting `/`, `/sessions` and `/sessions/[id]`",
+        "`users` table with id, email, name, role and org_id",
+        "Signed-in user shown in the console header with a sign-out action",
+        "Redirect to sign-in for unauthenticated requests, with return-to path"
+      ],
+      "acceptance": [
+        "Visiting `/sessions` while signed out redirects to sign-in",
+        "After signing in the user lands on the page they originally requested",
+        "Signing out returns to the sign-in page and blocks `/sessions`",
+        "Sessions created while signed in record the operator's name automatically"
+      ],
+      "out_of_scope": [
+        "SSO, magic links and password reset emails",
+        "Team invites"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "p8",
+      "title": "Filter and search the event log",
+      "goal": "An operator can filter the event log by event type, lane and time range, and search for a SKU id.",
+      "why": "Once sessions run for hours the raw log is unreadable; filtering is how reviewers find the mismatch they care about.",
+      "build": [
+        "Filter bar above `event-log.tsx` with type multi-select, lane select and time range",
+        "Search input matching SKU id and operator name",
+        "URL query params so a filtered view is shareable and survives reload",
+        "Result count and a no-matches empty state with a clear-filters action",
+        "Filters apply to the session detail page as well"
+      ],
+      "acceptance": [
+        "Selecting only mismatches hides all other event types",
+        "Searching a SKU id narrows the log to that SKU's events",
+        "Reloading a filtered URL restores the same filters",
+        "A filter combination with no results shows the clear-filters empty state"
+      ],
+      "out_of_scope": [
+        "Saved filter presets",
+        "Full-text search across session notes"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "p9",
+      "title": "Export tally sessions to CSV",
+      "goal": "A shift lead can download a CSV of a session's lane counts, variances and approvals for the daily report.",
+      "why": "Shift reports live in spreadsheets today; export is the fastest way to fit into that workflow without building reporting.",
+      "build": [
+        "`/api/sessions/[id]/export` route returning CSV with lane, SKU, expected, detected, variance, approver and approved_at",
+        "Export button on the session detail page and a bulk export on `/sessions`",
+        "Loading state on the button and error toast on failure",
+        "Filename pattern `tally-\u003cdate\u003e-\u003csession-id\u003e.csv`",
+        "CSV escaping for SKU names with commas or quotes"
+      ],
+      "acceptance": [
+        "Clicking export downloads a CSV that opens with the expected columns",
+        "Variance values match what the tally panel shows",
+        "A SKU name containing a comma does not break the columns",
+        "Bulk export on `/sessions` produces one file containing all selected sessions"
+      ],
+      "out_of_scope": [
+        "Scheduled or emailed reports",
+        "PDF export"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "p10",
+      "title": "Add roles and approval permissions",
+      "goal": "Admins can set who may approve tallies, and operators see a read-only console until they are granted approval rights.",
+      "why": "Approval is the auditable decision; it should not be available to everyone with a login.",
+      "build": [
+        "Role field on `users` with operator, lead and admin values",
+        "Server-side check on approval actions returning 403 for operators",
+        "`/settings/team` page listing members with a role dropdown (admin only)",
+        "Read-only approval panel state for operators with an explanatory tooltip",
+        "Audit event recorded whenever a role changes"
+      ],
+      "acceptance": [
+        "An operator cannot approve a tally and sees the read-only state",
+        "An admin can change a member's role and the change takes effect on next load",
+        "Role changes appear in the session event log",
+        "A non-admin visiting `/settings/team` sees a permission-denied page"
+      ],
+      "out_of_scope": [
+        "Custom per-lane permissions",
+        "Team invites and seat billing"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "p11",
+      "title": "Polish console for mobile and accessibil",
+      "goal": "The console is usable on a tablet on the floor and passes keyboard and screen-reader checks.",
+      "why": "Operators walk the lanes with tablets; the approval moment must be reachable without a mouse.",
+      "build": [
+        "Responsive layout stacking lane board, tally and event log below 768px",
+        "Keyboard focus order and visible focus rings across approval controls",
+        "ARIA live region announcing new mismatches and approval results",
+        "Contrast pass on status badges and variance colors",
+        "Reduced-motion handling for the camera stage animation"
+      ],
+      "acceptance": [
+        "At 375px width the tally and approve buttons are reachable without horizontal scroll",
+        "Every interactive control is reachable by Tab in a logical order",
+        "A new mismatch is announced by a screen reader",
+        "Status badges meet AA contrast against their backgrounds"
+      ],
+      "out_of_scope": [
+        "Native mobile app",
+        "Offline mode"
+      ],
+      "status": "todo"
+    }
+  ]
+}
