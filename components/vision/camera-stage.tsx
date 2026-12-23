@@ -3,6 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ipCameraFrameUrl, isValidIpCamera, readStoredIpCamera } from "@/lib/ip-camera";
 import {
+  hasCameraPermission,
+  listLocalCameras,
+  pickDefaultLocalCamera,
+  readStoredLocalCamera,
+  writeStoredLocalCamera,
+  type LocalCameraDevice,
+} from "@/lib/local-camera";
+import {
   Camera,
   CameraOff,
   Cpu,
@@ -309,6 +317,13 @@ export function CameraStage() {
   const thresholdRef = useRef(state.approvalThreshold);
 
   const [busy, setBusy] = useState(false);
+  const [devices, setDevices] = useState<LocalCameraDevice[]>([]);
+  const [deviceId, setDeviceId] = useState("");
+  const deviceIdRef = useRef("");
+
+  useEffect(() => {
+    deviceIdRef.current = deviceId;
+  }, [deviceId]);
 
   useEffect(() => {
     runningRef.current = state.running;
@@ -470,6 +485,23 @@ export function CameraStage() {
     }
   }, []);
 
+  /** Finds every camera the machine offers and keeps the picker current. */
+  const refreshDevices = useCallback(async (): Promise<LocalCameraDevice[]> => {
+    const found = await listLocalCameras();
+    setDevices(found);
+    setDeviceId((current) => {
+      if (current && found.some((device) => device.deviceId === current)) {
+        return current;
+      }
+      const stored = readStoredLocalCamera();
+      if (stored && found.some((device) => device.deviceId === stored)) {
+        return stored;
+      }
+      return pickDefaultLocalCamera(found)?.deviceId ?? "";
+    });
+    return found;
+  }, []);
+
   /** Switches the console to a network camera and keeps asking it for frames. */
   const startIpCamera = useCallback((): void => {
     const config = lineStore.getSnapshot().ipCamera;
@@ -514,18 +546,33 @@ export function CameraStage() {
     ipPollRef.current = window.setInterval(pull, 260);
   }, [prepareModel]);
 
-  const startCamera = useCallback(async (): Promise<void> => {
-    setBusy(true);
-    lineStore.setCamera("starting");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: "environment",
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
-        audio: false,
-      });
+  const startCamera = useCallback(
+    async (preferredId?: string): Promise<void> => {
+      setBusy(true);
+      lineStore.setCamera("starting");
+
+      const size = { width: { ideal: 1280 }, height: { ideal: 720 } };
+      const wanted = preferredId ?? deviceIdRef.current;
+
+      const open = (deviceIdToUse?: string): Promise<MediaStream> =>
+        navigator.mediaDevices.getUserMedia({
+          video: deviceIdToUse
+            ? { deviceId: { exact: deviceIdToUse }, ...size }
+            : { facingMode: "environment", ...size },
+          audio: false,
+        });
+
+      let stream: MediaStream;
+      try {
+        // The chosen camera first, then whatever the machine offers by default.
+        stream = await open(wanted || undefined).catch(() => open());
+      } catch {
+        lineStore.setCamera("denied");
+        lineStore.setSource("simulated");
+        setBusy(false);
+        return;
+      }
+
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = stream;
       const video = videoRef.current;
@@ -534,20 +581,49 @@ export function CameraStage() {
         await video.play().catch(() => undefined);
       }
       lineStore.setCamera("live");
-    } catch {
-      lineStore.setCamera("denied");
-      lineStore.setSource("simulated");
-      setBusy(false);
-      return;
-    }
 
-    const ready = await prepareModel();
-    trackerRef.current?.reset();
-    simRef.current?.reset();
-    lineStore.setSource(ready ? "camera" : "simulated");
-    lineStore.setRunning(true);
-    setBusy(false);
-  }, [prepareModel]);
+      // Access is granted now, so the browser finally names every camera.
+      const found = await refreshDevices();
+      if (!wanted) {
+        const auto = pickDefaultLocalCamera(found);
+        if (auto) setDeviceId(auto.deviceId);
+      }
+
+      const ready = await prepareModel();
+      trackerRef.current?.reset();
+      simRef.current?.reset();
+      lineStore.setSource(ready ? "camera" : "simulated");
+      lineStore.setRunning(true);
+      setBusy(false);
+    },
+    [prepareModel, refreshDevices],
+  );
+
+  // Cameras are detected as soon as the page opens, and a camera that was
+  // already allowed starts by itself instead of waiting for a button.
+  useEffect(() => {
+    let cancelled = false;
+
+    const detect = async (): Promise<void> => {
+      const found = await refreshDevices();
+      if (cancelled || found.length === 0) return;
+      if (!(await hasCameraPermission())) return;
+      if (cancelled) return;
+      const snapshot = lineStore.getSnapshot();
+      if (snapshot.camera === "live" || snapshot.source !== "simulated") return;
+      void startCamera();
+    };
+
+    void detect();
+
+    const media = typeof navigator === "undefined" ? undefined : navigator.mediaDevices;
+    const onDeviceChange = (): void => void refreshDevices();
+    media?.addEventListener?.("devicechange", onDeviceChange);
+    return () => {
+      cancelled = true;
+      media?.removeEventListener?.("devicechange", onDeviceChange);
+    };
+  }, [refreshDevices, startCamera]);
 
   const useSimulatedFeed = useCallback((): void => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -560,9 +636,16 @@ export function CameraStage() {
     lineStore.setRunning(true);
   }, []);
 
+  const activeDevice = devices.find((device) => device.deviceId === deviceId);
+  const activeLabel = activeDevice
+    ? activeDevice.label.length > 22
+      ? `${activeDevice.label.slice(0, 21)}…`
+      : activeDevice.label
+    : "Local camera";
+
   const sourceLabel =
     state.source === "camera"
-      ? "Live camera"
+      ? activeLabel
       : state.source === "ip"
         ? "IP camera"
         : "Simulated feed";
@@ -621,7 +704,7 @@ export function CameraStage() {
                 ? "Allow camera access in the browser and retry, or keep working on the simulated line."
                 : state.camera === "unavailable"
                   ? "Check the camera address and port in the Admin desk, then press IP camera again."
-                  : "Start a camera to count real items. Detection runs on this device — no video leaves the browser."}
+                  : "Start the local camera or an IP camera to count real items. Detection runs on this device — no video leaves the browser."}
             </span>
           </p>
           <button
@@ -631,7 +714,7 @@ export function CameraStage() {
             className="ml-auto inline-flex shrink-0 items-center gap-1.5 bg-safety px-3 py-1.5 font-heading text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             <Camera className="size-3.5" aria-hidden />
-            {busy ? "Starting…" : "Start camera"}
+            {busy ? "Starting…" : "Local camera"}
           </button>
           {isValidIpCamera(state.ipCamera) ? (
             <button
@@ -711,9 +794,31 @@ export function CameraStage() {
               className="inline-flex items-center gap-1.5 border border-hair bg-panel px-2.5 py-1.5 font-heading text-xs font-semibold text-ink transition-colors hover:bg-panel-sunk disabled:opacity-50"
             >
               <Camera className="size-3.5" aria-hidden />
-              {busy ? "Starting…" : "Start camera"}
+              {busy ? "Starting…" : "Local camera"}
             </button>
           )}
+
+          {devices.length > 1 ? (
+            <label className="inline-flex items-center gap-1.5">
+              <span className="sr-only">Choose local camera</span>
+              <select
+                value={deviceId}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  setDeviceId(next);
+                  writeStoredLocalCamera(next);
+                  void startCamera(next);
+                }}
+                className="min-h-9 max-w-52 border border-hair bg-panel px-2 py-1.5 font-heading text-xs font-semibold text-ink"
+              >
+                {devices.map((device) => (
+                  <option key={device.deviceId} value={device.deviceId}>
+                    {device.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
 
           {state.source !== "ip" ? (
             <button

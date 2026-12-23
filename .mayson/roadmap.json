@@ -430,6 +430,26 @@
       ],
       "status": "done",
       "completed_by": "c2cab2c8-6d62-44ad-81ad-7c762dd0f954"
+    },
+    {
+      "id": "p21",
+      "title": "Auto-detect local cameras",
+      "goal": "An operator can open the console, see every local camera the machine offers, and start either a local camera or an IP camera from the same set of buttons.",
+      "build": [
+        "lib/local-camera.ts: enumerate video inputs, pick a default, remember the chosen device",
+        "camera-stage: start with the chosen device with a fallback, refresh devices after access is granted and on device change",
+        "Auto-start the local camera when permission was already granted, and add a device picker beside the camera buttons",
+        "Regenerate the downloadable source archive"
+      ],
+      "acceptance": [
+        "Opening the console lists every camera the machine has, and the picker appears when there is more than one",
+        "Pressing Local camera starts the chosen camera and the header shows which camera is live",
+        "When camera access was already granted, the local camera starts on its own at page load",
+        "Both Local camera and IP camera buttons are always available, and the choice survives a reload",
+        "The downloadable source archive contains this camera detection code"
+      ],
+      "status": "done",
+      "completed_by": "5a8afef9-f7f5-4c59-8703-e71c354dba5c"
     }
   ]
 }
