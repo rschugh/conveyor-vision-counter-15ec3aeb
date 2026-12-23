@@ -269,6 +269,23 @@
         "Offline mode"
       ],
       "status": "todo"
+    },
+    {
+      "id": "p12",
+      "title": "Serve source download safely",
+      "goal": "An owner can download the project source from a stable app link that survives publishing.",
+      "build": [
+        "Move the source archive out of the public folder into a bundled asset",
+        "Add an app route that streams the archive as a .zip attachment",
+        "Document the rebuild step and the exposure warning"
+      ],
+      "acceptance": [
+        "The download link returns a valid zip on the published site",
+        "The archive contains the app source and deployment guide",
+        "No zip files ship as public static assets"
+      ],
+      "status": "done",
+      "completed_by": "5fb10818-d9da-410c-aa90-a845c75a925c"
     }
   ]
 }

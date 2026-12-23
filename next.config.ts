@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: process.cwd(),
   },
+  // Ship the source archive with the download route on serverless hosts.
+  outputFileTracingIncludes: {
+    "/conveyor-vision-source.zip": ["./assets/**"],
+  },
 };
 
 const __felixNextConfig = nextConfig;

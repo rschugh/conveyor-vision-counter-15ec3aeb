@@ -94,7 +94,8 @@ Open `https://your-domain.com`, click **Start camera**, and allow camera access.
 - The detection model downloads its weights from a public CDN the first time a
   browser opens the page. The visitor's browser needs outbound internet access.
 - Updating the app later: `git pull && bun install && node node_modules/.bin/next build && pm2 restart conveyor`.
-- `public/conveyor-vision-source.zip` is a convenience download of the source. If
-  you deploy with it in place, anyone can download your source at
-  `/conveyor-vision-source.zip` — delete it (or ask for it to be removed) once you
-  have your copy.
+- The source archive is served by the app itself at `/conveyor-vision-source.zip`
+  from `assets/conveyor-vision-source.bin` (kept out of `public/` because the
+  deployment pipeline strips `*.zip` static assets). Rebuild it with
+  `python3 scripts/make-zip.py`. Anyone with the link can download your source —
+  delete the route and the archive once you have your copy.

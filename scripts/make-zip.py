@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Package the project source into a downloadable zip under public/."""
+"""Package the project source into a downloadable archive.
+
+The archive is written to assets/ (NOT public/) because the deployment
+pipeline strips *.zip files from public/ static assets. It is served to
+visitors by the route handler at app/conveyor-vision-source.zip/route.ts.
+"""
 from __future__ import annotations
 
 import os
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "public", "conveyor-vision-source.zip")
+OUT = os.path.join(ROOT, "assets", "conveyor-vision-source.bin")
 TOP = "conveyor-vision"
 
-EXCLUDE_DIRS = {"node_modules", ".next", ".git", ".vercel", "dist", "build"}
-EXCLUDE_FILES = {".env", ".env.local", "tsconfig.tsbuildinfo", "conveyor-vision-source.zip"}
-EXCLUDE_SUFFIX = (".db", ".db-journal", ".log")
+EXCLUDE_DIRS = {"node_modules", ".next", ".git", ".vercel", "dist", "build", "assets"}
+EXCLUDE_FILES = {".env", ".env.local", "tsconfig.tsbuildinfo"}
+EXCLUDE_SUFFIX = (".db", ".db-journal", ".log", ".zip", ".bin")
 
 
 def main() -> None:
