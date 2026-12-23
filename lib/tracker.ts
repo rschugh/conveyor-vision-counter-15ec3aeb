@@ -184,7 +184,16 @@ export class LineTracker {
     if (!reference || reference.verdict !== "approved" || !track.signature) {
       return { approval: "unverified", similarity: null };
     }
-    const similarity = signatureSimilarity(track.signature, reference.signature);
+    // The golden sample is the front view plus every angle rendered from it;
+    // the closest view wins, so an item turned away still matches.
+    let similarity = 0;
+    for (const view of [
+      reference.signature,
+      ...reference.angles.map((angle) => angle.signature),
+    ]) {
+      const score = signatureSimilarity(track.signature, view);
+      if (score > similarity) similarity = score;
+    }
     return {
       approval: similarity >= threshold ? "approved" : "rejected",
       similarity,

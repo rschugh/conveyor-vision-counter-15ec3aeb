@@ -70,6 +70,11 @@ export function CatalogPanel() {
                         {sku.id}
                       </span>
                       <span className="truncate text-ink">{sku.name}</span>
+                      {sku.barcode ? (
+                        <span className="truncate font-mono text-[0.625rem] text-steel/80">
+                          {sku.barcode}
+                        </span>
+                      ) : null}
                     </span>
                   </span>
                 </td>
@@ -87,6 +92,11 @@ export function CatalogPanel() {
                       <span className="font-heading text-[0.625rem] font-semibold uppercase text-pass">
                         OK
                       </span>
+                      {sku.reference.angles.length > 0 ? (
+                        <span className="font-mono text-[0.625rem] text-steel">
+                          {sku.reference.angles.length} views
+                        </span>
+                      ) : null}
                     </span>
                   ) : sku.reference ? (
                     <span className="font-heading text-[0.625rem] font-semibold uppercase text-reject">

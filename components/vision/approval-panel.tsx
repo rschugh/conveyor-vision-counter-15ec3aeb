@@ -5,34 +5,16 @@ import { CheckCircle2, ImageUp, ShieldCheck, Trash2, XCircle } from "lucide-reac
 import { lineStore, useLineState } from "@/lib/store";
 import { computeSignature } from "@/lib/signature";
 import { dominantColor, sampleBackground } from "@/lib/color";
+import { buildAngleSet } from "@/lib/angles";
+import { loadImage, readAsDataUrl, toImageData } from "@/lib/image-input";
 import {
   APPROVAL_THRESHOLD_MAX,
   APPROVAL_THRESHOLD_MIN,
   validateReferencePhoto,
 } from "@/lib/approval";
-import type { Sku } from "@/lib/types";
+import type { Sku, SkuAngle } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { EmptyNote, Meter, Panel } from "./ui";
-
-const MAX_EDGE = 360;
-
-function readAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error("Could not read that file."));
-    reader.readAsDataURL(file);
-  });
-}
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Could not open that image."));
-    img.src = src;
-  });
-}
 
 /**
  * Product-approval queue. An operator uploads a reference photo for each SKU;
@@ -54,20 +36,24 @@ export function ApprovalPanel() {
     try {
       const dataUrl = await readAsDataUrl(file);
       const img = await loadImage(dataUrl);
-      const scale = Math.min(1, MAX_EDGE / Math.max(img.width, img.height));
-      const w = Math.max(1, Math.round(img.width * scale));
-      const h = Math.max(1, Math.round(img.height * scale));
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("This browser cannot process images.");
-      ctx.drawImage(img, 0, 0, w, h);
-      const image = ctx.getImageData(0, 0, w, h);
+      const image = toImageData(img);
       const background = sampleBackground(image);
       const signature = computeSignature(image, null, background);
-      const dominant = dominantColor(image, [0, 0, w, h], background);
+      const dominant = dominantColor(
+        image,
+        [0, 0, image.width, image.height],
+        background,
+      );
       const validation = validateReferencePhoto(dominant.hex, sku);
+
+      // The same photo also yields the angle set the live matcher compares
+      // against, so an item turned away still matches its sample.
+      let angles: SkuAngle[] = [];
+      try {
+        angles = buildAngleSet(image).angles;
+      } catch {
+        angles = [];
+      }
 
       lineStore.setSkuReference(sku.id, {
         dataUrl,
@@ -78,6 +64,7 @@ export function ApprovalPanel() {
         score: validation.score,
         measuredName: dominant.name,
         measuredHex: dominant.hex,
+        angles,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not read that photo.");

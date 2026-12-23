@@ -21,6 +21,14 @@ export type PhotoVerdict = "approved" | "rejected";
 /** Verdict on a live item once it has been compared to its golden sample. */
 export type ItemApproval = "approved" | "rejected" | "unverified";
 
+/** One synthesised view of a product, rendered from a single upload. */
+export interface SkuAngle {
+  key: string;
+  label: string;
+  dataUrl: string;
+  signature: Signature;
+}
+
 /** An approved golden-sample photo registered against a SKU. */
 export interface SkuReference {
   dataUrl: string;
@@ -32,6 +40,8 @@ export interface SkuReference {
   score: number;
   measuredName: string;
   measuredHex: string;
+  /** Every angle rendered from the photo; live items match the closest one. */
+  angles: SkuAngle[];
 }
 
 /** A stocked product variant the line is trained to recognise. */
@@ -46,6 +56,8 @@ export interface Sku {
   colorHex: string;
   lane: LaneId;
   enabled: boolean;
+  /** Barcode read off the packaging, or null when none has been scanned. */
+  barcode: string | null;
   /** Approved golden-sample photo, or null when none has been registered. */
   reference: SkuReference | null;
 }

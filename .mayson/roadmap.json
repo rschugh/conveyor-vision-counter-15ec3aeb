@@ -286,6 +286,40 @@
       ],
       "status": "done",
       "completed_by": "5fb10818-d9da-410c-aa90-a845c75a925c"
+    },
+    {
+      "id": "p13",
+      "title": "Add product studio: angles and barcode",
+      "goal": "An operator can turn one product photo into a full set of angle views and pin a scanned barcode to the product.",
+      "build": [
+        "lib/angles.ts cylinder-projection renderer with object bounds and shading",
+        "lib/barcode.ts native BarcodeDetector plus lazy ZXing fallback",
+        "components/vision/product-studio.tsx with Angle generator and Barcode scanner tabs",
+        "SkuAngle + Sku.barcode in lib/types.ts, tracker matches the best angle"
+      ],
+      "acceptance": [
+        "A product shows a 6-tile angle grid rendered from one uploaded photo",
+        "Registering the set makes live items match the closest angle view",
+        "A barcode scanned by camera or photo is pinned to the SKU and shown in the catalog"
+      ],
+      "status": "done",
+      "completed_by": "eaf1ba4c-c78c-4caa-b2c9-2748ba2c86b4"
+    },
+    {
+      "id": "p14",
+      "title": "Identify belt items by barcode",
+      "goal": "A barcode read off the belt identifies the item outright, ahead of the colour guess.",
+      "build": [
+        "Read barcodes from the live camera frames in the tracker pipeline",
+        "Resolve SKU by barcode before falling back to class + colour",
+        "Log barcode mismatches in the event log"
+      ],
+      "acceptance": [
+        "A barcode read off the belt overrides the colour-based SKU guess",
+        "An item whose barcode does not match its declared SKU is flagged",
+        "Unknown barcodes are logged without stopping the count"
+      ],
+      "status": "todo"
     }
   ]
 }

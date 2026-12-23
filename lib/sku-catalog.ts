@@ -16,6 +16,7 @@ export const SEED_SKUS: Sku[] = [
     lane: "A",
     enabled: true,
     reference: null,
+    barcode: null,
   },
   {
     id: "SKU-1043",
@@ -27,6 +28,7 @@ export const SEED_SKUS: Sku[] = [
     lane: "B",
     enabled: true,
     reference: null,
+    barcode: null,
   },
   {
     id: "SKU-1044",
@@ -38,6 +40,7 @@ export const SEED_SKUS: Sku[] = [
     lane: "C",
     enabled: true,
     reference: null,
+    barcode: null,
   },
   {
     id: "SKU-2210",
@@ -49,6 +52,7 @@ export const SEED_SKUS: Sku[] = [
     lane: "A",
     enabled: true,
     reference: null,
+    barcode: null,
   },
   {
     id: "SKU-2211",
@@ -60,6 +64,7 @@ export const SEED_SKUS: Sku[] = [
     lane: "B",
     enabled: true,
     reference: null,
+    barcode: null,
   },
   {
     id: "SKU-3305",
@@ -71,6 +76,7 @@ export const SEED_SKUS: Sku[] = [
     lane: "C",
     enabled: true,
     reference: null,
+    barcode: null,
   },
   {
     id: "SKU-4401",
@@ -82,6 +88,7 @@ export const SEED_SKUS: Sku[] = [
     lane: "B",
     enabled: true,
     reference: null,
+    barcode: null,
   },
   {
     id: "SKU-5502",
@@ -93,6 +100,7 @@ export const SEED_SKUS: Sku[] = [
     lane: "A",
     enabled: true,
     reference: null,
+    barcode: null,
   },
   {
     id: "SKU-7701",
@@ -104,12 +112,18 @@ export const SEED_SKUS: Sku[] = [
     lane: "C",
     enabled: true,
     reference: null,
+    barcode: null,
   },
 ];
 
 export function cloneCatalog(catalog: Sku[] = SEED_SKUS): Sku[] {
   return catalog.map((sku) => ({
     ...sku,
-    reference: sku.reference ? { ...sku.reference } : null,
+    reference: sku.reference
+      ? {
+          ...sku.reference,
+          angles: sku.reference.angles.map((angle) => ({ ...angle })),
+        }
+      : null,
   }));
 }

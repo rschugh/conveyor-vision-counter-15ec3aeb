@@ -6,6 +6,7 @@ import { CatalogPanel } from "./catalog-panel";
 import { EventLog } from "./event-log";
 import { KpiStrip } from "./kpi-strip";
 import { LaneBoard } from "./lane-board";
+import { ProductStudio } from "./product-studio";
 import { TallyPanel } from "./tally-panel";
 
 const PIPELINE = [
@@ -62,6 +63,7 @@ export function Console() {
           <KpiStrip />
           <CameraStage />
           <ApprovalPanel />
+          <ProductStudio />
           <CatalogPanel />
         </div>
 
