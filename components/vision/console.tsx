@@ -41,11 +41,20 @@ export function Console() {
             output lane — live, on the device.
           </p>
         </div>
-        <p className="border border-hair bg-panel px-3 py-2 font-mono text-[0.6875rem] leading-relaxed text-steel">
-          Runs on-device
-          <br />
-          no video leaves the browser
-        </p>
+        <div className="flex flex-wrap items-start gap-3">
+          <p className="border border-hair bg-panel px-3 py-2 font-mono text-[0.6875rem] leading-relaxed text-steel">
+            Runs on-device
+            <br />
+            no video leaves the browser
+          </p>
+          <a
+            href="/conveyor-vision-source.zip"
+            download="conveyor-vision-source-v2.zip"
+            className="inline-flex min-h-11 items-center border border-hair bg-panel px-3 py-2 font-mono text-[0.6875rem] leading-relaxed text-ink underline decoration-safety decoration-2 underline-offset-4 transition-colors hover:bg-safety/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-safety"
+          >
+            Download source (.zip)
+          </a>
+        </div>
       </header>
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">

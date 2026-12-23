@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   // Ship the source archive with the download route on serverless hosts.
   outputFileTracingIncludes: {
     "/conveyor-vision-source.zip": ["./assets/**"],
+    "/conveyor-vision-source-v2.zip": ["./assets/**"],
   },
 };
 
