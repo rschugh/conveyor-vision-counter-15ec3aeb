@@ -23,7 +23,7 @@ export async function GET(): Promise<Response> {
       headers: {
         "Content-Type": "application/zip",
         "Content-Disposition":
-          'attachment; filename="conveyor-vision-source.zip"',
+          'attachment; filename="conveyor-vision-source-v2.zip"',
         "Content-Length": String(data.byteLength),
         "Cache-Control": "no-store",
       },

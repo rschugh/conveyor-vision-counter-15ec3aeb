@@ -13,7 +13,15 @@ camera button will not work. Use a domain with a TLS certificate.
 On a fresh Ubuntu 22.04 / 24.04 server, with a domain already pointing at its IP:
 
 ```bash
-sudo bash scripts/vps-setup.sh conveyor.example.com conveyor-vision-source.zip
+sudo bash scripts/vps-setup.sh conveyor.example.com conveyor-vision-source-v2.zip
+```
+
+The second argument is the name of the archive you downloaded — rename it on the
+server if yours is different. Confirm the script is inside before you start:
+
+```bash
+unzip -l conveyor-vision-source-v2.zip | grep vps-setup.sh
+# must print:  conveyor-vision/scripts/vps-setup.sh
 ```
 
 That installs nginx, Node 22, bun and pm2, unpacks the code into
@@ -49,7 +57,7 @@ need a GitHub personal access token or an SSH deploy key):
 ```bash
 sudo mkdir -p /var/www/conveyor
 # option A — from a zip you uploaded
-sudo unzip conveyor-vision-source.zip -d /var/www/
+sudo unzip conveyor-vision-source-v2.zip -d /var/www/
 sudo mv /var/www/conveyor-vision/* /var/www/conveyor/
 sudo chown -R "$USER":"$USER" /var/www/conveyor
 
