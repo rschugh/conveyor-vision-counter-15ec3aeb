@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": "deploy",
+  "state": "on",
+  "enabled_at": "2026-12-23T12:23:53Z",
+  "enabled_by_run": "fc10ed26-4860-4164-b5a3-6474baee8cec",
+  "history": [
+    {
+      "event": "enabled",
+      "run_id": "fc10ed26-4860-4164-b5a3-6474baee8cec",
+      "at": "2026-12-23T12:23:53Z"
+    }
+  ]
+}

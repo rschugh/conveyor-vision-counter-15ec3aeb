@@ -42,3 +42,4 @@ next-env.d.ts
 .env.local
 local.db
 *.db-journal
+.env*.local
