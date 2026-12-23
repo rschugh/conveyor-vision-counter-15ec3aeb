@@ -16,15 +16,31 @@ export default function RecordsPage() {
           </h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-steel">
             Every saved shift, stored by day and lot. Open a record to print a
-            slip with your company letterhead, approved and rejected counts.
+            slip with your company letterhead, approved and rejected counts — or
+            print a single lot on its own slip. The letterhead is set in{" "}
+            <Link
+              href="/admin?tab=company"
+              className="text-ink underline decoration-safety decoration-2 underline-offset-4"
+            >
+              Admin
+            </Link>
+            .
           </p>
         </div>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center border border-hair bg-panel px-3 font-mono text-[0.6875rem] text-ink transition-colors hover:bg-safety/10"
-        >
-          Back to console
-        </Link>
+        <nav className="flex flex-wrap items-start gap-2">
+          <Link
+            href="/admin?tab=company"
+            className="inline-flex min-h-11 items-center border border-hair bg-panel px-3 font-mono text-[0.6875rem] text-ink transition-colors hover:bg-safety/10"
+          >
+            Company details
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center border border-hair bg-panel px-3 font-mono text-[0.6875rem] text-ink transition-colors hover:bg-safety/10"
+          >
+            Back to console
+          </Link>
+        </nav>
       </header>
       <RecordsBoard />
     </main>

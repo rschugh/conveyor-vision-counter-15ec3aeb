@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "@/lib/data";
 import type { LotRun } from "@/lib/contract";
-import { CompanyForm } from "./company-form";
 
 function formatDay(iso: string): string {
   const [year, month, day] = iso.split("-").map(Number);
@@ -157,18 +156,31 @@ export function RecordsBoard() {
                             {run.total} items
                           </p>
                           {run.lines.length > 0 ? (
-                            <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-[0.625rem] text-steel">
+                            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-[0.625rem] text-steel">
                               <span>Lot slips</span>
                               {run.lines.map((line) => (
-                                <a
+                                <span
                                   key={line.id}
-                                  href={`/records/${run.id}/lots/${line.id}`}
-                                  className="text-ink underline decoration-safety decoration-2 underline-offset-2 transition-colors hover:text-steel"
+                                  className="inline-flex items-baseline gap-1"
                                 >
-                                  {line.lot}
-                                </a>
+                                  <a
+                                    href={`/records/${run.id}/lots/${line.id}`}
+                                    className="text-ink underline decoration-safety decoration-2 underline-offset-2 transition-colors hover:text-steel"
+                                  >
+                                    {line.lot}
+                                  </a>
+                                  <a
+                                    href={`/records/${run.id}/lots/${line.id}?print=1`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    aria-label={`Print the slip for lot ${line.lot}`}
+                                    className="border border-hair bg-panel px-1.5 text-[0.5625rem] text-ink transition-colors hover:bg-safety/15"
+                                  >
+                                    Print
+                                  </a>
+                                </span>
                               ))}
-                            </p>
+                            </div>
                           ) : null}
                         </div>
                         <div className="flex flex-wrap items-center gap-3 sm:justify-end">
@@ -213,8 +225,6 @@ export function RecordsBoard() {
           ) : null}
         </div>
       </section>
-
-      <CompanyForm />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCompany, getRun, parseId } from "@/lib/db/queries";
-import { PrintButton } from "@/components/records/print-button";
+import { AutoPrint, PrintButton } from "@/components/records/print-button";
 
 function formatDay(iso: string): string {
   const [year, month, day] = iso.split("-").map(Number);
@@ -52,6 +52,7 @@ export default async function LotSlipPage({
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-5 sm:px-6">
+      <AutoPrint />
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/records/${run.id}`}

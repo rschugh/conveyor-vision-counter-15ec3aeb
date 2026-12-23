@@ -374,6 +374,26 @@
       ],
       "status": "done",
       "completed_by": "dedd7536-dbc6-4e44-b70b-0621b8636133"
+    },
+    {
+      "id": "p18",
+      "title": "Move product setup into Admin tabs",
+      "goal": "A shift lead keeps product setup in an Admin desk with separate tabs, while the floor console shows only the live count — and every lot slip prints with its lot-wise rows.",
+      "why": "The floor screen was cluttered with setup panels, and the lot-wise rows could drop out of a printed slip.",
+      "build": [
+        "Admin page with a tab bar that keeps every panel mounted",
+        "Console and records pages link into the matching Admin tab",
+        "Print styles force the lot-wise table visible in print and hide the phone card list",
+        "Per-lot Print links plus a slip that prints itself when opened with ?print=1"
+      ],
+      "acceptance": [
+        "A visitor opening /admin sees tabs for SKU catalog, Product studio, Product approval and Company details",
+        "The live console no longer shows those four panels, only a link to Admin",
+        "Switching tabs keeps a chosen product, a generated angle set and a half-typed address intact",
+        "A saved record's slip prints the lot-wise table, and each lot row has a Print lot link that opens its own slip and prints"
+      ],
+      "status": "done",
+      "completed_by": "aa085809-a6a4-4ff8-95c0-9818f13e47c2"
     }
   ]
 }

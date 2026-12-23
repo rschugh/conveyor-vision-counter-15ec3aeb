@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCompany, getRun, parseId } from "@/lib/db/queries";
-import { PrintButton } from "@/components/records/print-button";
+import { AutoPrint, PrintButton } from "@/components/records/print-button";
 
 function formatDay(iso: string): string {
   const [year, month, day] = iso.split("-").map(Number);
@@ -44,6 +44,7 @@ export default async function SlipPage({
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-5 sm:px-6">
+      <AutoPrint />
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/records"
@@ -106,7 +107,7 @@ export default async function SlipPage({
           </p>
         ) : null}
 
-        <div className="mt-5 sm:hidden print:hidden">
+        <div className="slip-lot-cards mt-5 sm:hidden">
           <ul className="flex flex-col">
             {run.lines.map((line) => (
               <li key={line.id} className="border-b border-hair py-3">
@@ -150,7 +151,7 @@ export default async function SlipPage({
           </div>
         </div>
 
-        <div className="mt-5 hidden overflow-x-auto sm:block print:block print:overflow-visible">
+        <div className="slip-lot-table mt-5 hidden overflow-x-auto sm:block">
         <table className="w-full min-w-[34rem] border-collapse">
           <thead>
             <tr>
@@ -173,6 +174,15 @@ export default async function SlipPage({
                   >
                     Lot slip
                   </Link>
+                  <a
+                    href={`/records/${run.id}/lots/${line.id}?print=1`}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Print the slip for lot ${line.lot}`}
+                    className="no-print mt-0.5 block text-[0.625rem] text-steel underline decoration-safety decoration-2 underline-offset-2 transition-colors hover:text-ink"
+                  >
+                    Print lot
+                  </a>
                 </td>
                 <td className={CELL}>
                   <span className="block text-sm">{line.skuName}</span>

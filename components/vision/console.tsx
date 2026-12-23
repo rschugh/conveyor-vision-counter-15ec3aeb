@@ -1,13 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ApprovalPanel } from "./approval-panel";
 import { CameraStage } from "./camera-stage";
-import { CatalogPanel } from "./catalog-panel";
 import { EventLog } from "./event-log";
 import { KpiStrip } from "./kpi-strip";
 import { LaneBoard } from "./lane-board";
-import { ProductStudio } from "./product-studio";
 import { TallyPanel } from "./tally-panel";
 import { SaveShift } from "@/components/records/save-shift";
 
@@ -51,6 +48,12 @@ export function Console() {
           >
             Records and slips
           </Link>
+          <Link
+            href="/admin"
+            className="inline-flex min-h-11 items-center border border-hair bg-panel px-3 py-2 font-mono text-[0.6875rem] leading-relaxed text-ink transition-colors hover:bg-safety/10"
+          >
+            Admin
+          </Link>
           <p className="border border-hair bg-panel px-3 py-2 font-mono text-[0.6875rem] leading-relaxed text-steel">
             Runs on-device
             <br />
@@ -70,9 +73,16 @@ export function Console() {
         <div className="flex min-w-0 flex-col gap-3">
           <KpiStrip />
           <CameraStage />
-          <ApprovalPanel />
-          <ProductStudio />
-          <CatalogPanel />
+          <p className="border border-hair bg-panel px-3 py-2 text-xs leading-relaxed text-steel">
+            Products, approval photos and the printed letterhead live in{" "}
+            <Link
+              href="/admin"
+              className="text-ink underline decoration-safety decoration-2 underline-offset-4 transition-colors hover:text-steel"
+            >
+              Admin
+            </Link>
+            .
+          </p>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-3">

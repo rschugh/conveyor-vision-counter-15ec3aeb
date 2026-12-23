@@ -149,5 +149,25 @@
   .slip-sheet {
     border: 0 !important;
     padding: 0 !important;
+    box-shadow: none !important;
+  }
+  /* The lot-wise table is the point of the slip, so print it whatever the
+     paper width is, and never print the stacked phone version of it. */
+  .slip-lot-cards {
+    display: none !important;
+  }
+  .slip-lot-table {
+    display: block !important;
+    overflow: visible !important;
+  }
+  .slip-lot-table table {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .slip-lot-table thead {
+    display: table-header-group;
+  }
+  .slip-lot-table tr {
+    break-inside: avoid;
   }
 }
