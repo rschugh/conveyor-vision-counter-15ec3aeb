@@ -1,4 +1,4 @@
-export type AdminTabKey = "catalog" | "studio" | "approval" | "company";
+export type AdminTabKey = "catalog" | "studio" | "approval" | "camera" | "company";
 
 /** Sections of the admin desk, in the order they appear on screen. */
 export const ADMIN_TABS: {
@@ -20,6 +20,11 @@ export const ADMIN_TABS: {
     key: "approval",
     label: "Product approval",
     hint: "Upload the reference photo each product is checked against on the belt.",
+  },
+  {
+    key: "camera",
+    label: "IP camera",
+    hint: "Point the console at a network camera on the belt — its address, port and stream path.",
   },
   {
     key: "company",

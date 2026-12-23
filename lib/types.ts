@@ -140,7 +140,17 @@ export interface Totals {
 
 export type ModelStatus = "idle" | "loading" | "ready" | "error";
 export type CameraState = "idle" | "starting" | "live" | "denied" | "unavailable";
-export type FeedSource = "camera" | "simulated";
+export type FeedSource = "camera" | "ip" | "simulated";
+
+/** Network camera the console can pull frames from instead of a local webcam. */
+export interface IpCameraConfig {
+  /** Hostname or IP address on the plant network, e.g. 192.168.1.64. */
+  host: string;
+  /** Port the camera serves its stream on. Most MJPEG cameras use 8080. */
+  port: number;
+  /** Stream path, e.g. /video. */
+  path: string;
+}
 
 export interface LineState {
   catalog: Sku[];
@@ -154,6 +164,8 @@ export interface LineState {
   modelNote: string;
   camera: CameraState;
   source: FeedSource;
+  /** Network camera address, port and stream path from the Admin desk. */
+  ipCamera: IpCameraConfig;
   /** Fraction of frame height where items are counted. */
   lineY: number;
   /** Similarity at or above which a live item is approved. */

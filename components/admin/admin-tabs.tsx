@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { CompanyForm } from "@/components/records/company-form";
 import { ApprovalPanel } from "@/components/vision/approval-panel";
 import { CatalogPanel } from "@/components/vision/catalog-panel";
+import { IpCameraPanel } from "@/components/vision/ip-camera-panel";
 import { ProductStudio } from "@/components/vision/product-studio";
 import { ADMIN_TABS, type AdminTabKey } from "@/lib/admin-tabs";
 import { cn } from "@/lib/utils";
@@ -84,6 +85,7 @@ export function AdminTabs({ initialTab }: { initialTab: AdminTabKey }) {
           {entry.key === "catalog" ? <CatalogPanel /> : null}
           {entry.key === "studio" ? <ProductStudio /> : null}
           {entry.key === "approval" ? <ApprovalPanel /> : null}
+          {entry.key === "camera" ? <IpCameraPanel /> : null}
           {entry.key === "company" ? <CompanyForm /> : null}
         </div>
       ))}

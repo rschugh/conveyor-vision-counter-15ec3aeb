@@ -1,10 +1,12 @@
 import { useSyncExternalStore } from "react";
 import { cloneCatalog } from "./sku-catalog";
 import { DEFAULT_APPROVAL_THRESHOLD } from "./approval";
+import { DEFAULT_IP_CAMERA } from "./ip-camera";
 import type {
   CameraState,
   CountEvent,
   FeedSource,
+  IpCameraConfig,
   LineState,
   LotTallyRow,
   ModelStatus,
@@ -39,6 +41,7 @@ function initialState(): LineState {
     modelNote: "",
     camera: "idle",
     source: "simulated",
+    ipCamera: DEFAULT_IP_CAMERA,
     lineY: 0.62,
     approvalThreshold: DEFAULT_APPROVAL_THRESHOLD,
     running: false,
@@ -111,6 +114,11 @@ class LineStore {
 
   setSource(source: FeedSource): void {
     this.patch({ source });
+  }
+
+  /** Saves the network camera address, port and stream path. */
+  setIpCamera(partial: Partial<IpCameraConfig>): void {
+    this.patch({ ipCamera: { ...this.state.ipCamera, ...partial } });
   }
 
   setRunning(running: boolean): void {

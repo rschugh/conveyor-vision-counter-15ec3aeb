@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ipCameraFrameUrl, isValidIpCamera, readStoredIpCamera } from "@/lib/ip-camera";
 import {
   Camera,
   CameraOff,
   Cpu,
   Pause,
   Play,
+  Radio,
   RotateCcw,
   SlidersHorizontal,
 } from "lucide-react";
@@ -108,6 +110,19 @@ function drawStandby(ctx: CanvasRenderingContext2D, label: string): void {
   ctx.textAlign = "center";
   ctx.fillText(label, FRAME_W / 2, FRAME_H / 2);
   ctx.textAlign = "left";
+}
+
+/** Paints one still picture from a network camera, letterboxed in the frame. */
+function drawIpFrame(ctx: CanvasRenderingContext2D, img: HTMLImageElement): void {
+  const { width, height } = ctx.canvas;
+  ctx.fillStyle = "#0d1114";
+  ctx.fillRect(0, 0, width, height);
+  const sourceW = img.naturalWidth || width;
+  const sourceH = img.naturalHeight || height;
+  const scale = Math.min(width / sourceW, height / sourceH);
+  const drawW = sourceW * scale;
+  const drawH = sourceH * scale;
+  ctx.drawImage(img, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
 }
 
 function drawVideoFrame(
@@ -249,6 +264,33 @@ export function CameraStage() {
   const feedRef = useRef<HTMLCanvasElement | null>(null);
   const sampleRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const ipImgRef = useRef<HTMLImageElement | null>(null);
+  const ipPollRef = useRef<number | null>(null);
+
+  // A camera address saved in the Admin desk survives a page reload.
+  useEffect(() => {
+    const stored = readStoredIpCamera();
+    if (stored) lineStore.setIpCamera(stored);
+  }, []);
+
+  // Leaving the network camera stops its polling loop.
+  useEffect(() => {
+    if (state.source === "ip") return;
+    if (ipPollRef.current !== null) {
+      window.clearInterval(ipPollRef.current);
+      ipPollRef.current = null;
+    }
+  }, [state.source]);
+
+  useEffect(
+    () => () => {
+      if (ipPollRef.current !== null) {
+        window.clearInterval(ipPollRef.current);
+        ipPollRef.current = null;
+      }
+    },
+    [],
+  );
 
   const trackerRef = useRef<LineTracker | null>(null);
   const simRef = useRef<ConveyorSimulator | null>(null);
@@ -344,11 +386,15 @@ export function CameraStage() {
             items = sim.step(dt, FRAME_W, FRAME_H);
             drawBelt(feedCtx, items, beltPhaseRef.current);
           } else {
-            drawVideoFrame(feedCtx, videoRef.current);
+            if (source === "ip" && ipImgRef.current) {
+              drawIpFrame(feedCtx, ipImgRef.current);
+            } else {
+              drawVideoFrame(feedCtx, videoRef.current);
+            }
           }
 
           let enriched: EnrichedDetection[] = [];
-          if (source === "camera" && modelRef.current) {
+          if (source !== "simulated" && modelRef.current) {
             try {
               const detections = await detectFrame(modelRef.current, feed, 0.4);
               sampleCtx.drawImage(feed, 0, 0, SAMPLE_W, SAMPLE_H);
@@ -424,6 +470,50 @@ export function CameraStage() {
     }
   }, []);
 
+  /** Switches the console to a network camera and keeps asking it for frames. */
+  const startIpCamera = useCallback((): void => {
+    const config = lineStore.getSnapshot().ipCamera;
+    if (!isValidIpCamera(config)) {
+      lineStore.setCamera("unavailable");
+      return;
+    }
+
+    const img = ipImgRef.current;
+    if (!img) {
+      lineStore.setCamera("unavailable");
+      return;
+    }
+
+    // Release the local webcam before switching source.
+    const video = videoRef.current;
+    const stream = video?.srcObject;
+    if (video && stream instanceof MediaStream) {
+      for (const track of stream.getTracks()) track.stop();
+      video.srcObject = null;
+    }
+
+    if (ipPollRef.current !== null) window.clearInterval(ipPollRef.current);
+    lineStore.setCamera("starting");
+    void prepareModel();
+
+    const pull = (): void => {
+      const current = lineStore.getSnapshot().ipCamera;
+      if (!isValidIpCamera(current)) return;
+      img.src = `${ipCameraFrameUrl(current)}&t=${Date.now()}`;
+    };
+
+    img.onload = () => {
+      lineStore.setCamera("live");
+      lineStore.setSource("ip");
+    };
+    img.onerror = () => {
+      lineStore.setCamera("unavailable");
+    };
+
+    pull();
+    ipPollRef.current = window.setInterval(pull, 260);
+  }, [prepareModel]);
+
   const startCamera = useCallback(async (): Promise<void> => {
     setBusy(true);
     lineStore.setCamera("starting");
@@ -471,7 +561,11 @@ export function CameraStage() {
   }, []);
 
   const sourceLabel =
-    state.source === "camera" ? "Live camera" : "Simulated feed";
+    state.source === "camera"
+      ? "Live camera"
+      : state.source === "ip"
+        ? "IP camera"
+        : "Simulated feed";
 
   const modelLabel =
     state.modelStatus === "ready"
@@ -482,7 +576,7 @@ export function CameraStage() {
           ? "Model offline"
           : "Model idle";
 
-  const showCameraPrompt = state.source !== "camera";
+  const showCameraPrompt = state.source === "simulated";
 
   return (
     <section className="flex min-h-0 flex-col border border-hair bg-panel">
@@ -493,7 +587,7 @@ export function CameraStage() {
           </h2>
           <span className="inline-flex items-center gap-1.5 border border-hair bg-panel px-1.5 py-0.5 font-mono text-[0.6875rem] leading-none text-steel">
             <Dot
-              color={state.source === "camera" ? "#2e8b57" : "#c8860d"}
+              color={state.source !== "simulated" ? "#2e8b57" : "#c8860d"}
               pulse={state.running}
             />
             {sourceLabel}
@@ -518,12 +612,16 @@ export function CameraStage() {
             <span className="font-heading font-semibold">
               {state.camera === "denied"
                 ? "Camera blocked — simulated belt running."
-                : "Simulated belt running."}
+                : state.camera === "unavailable"
+                  ? "Camera not reachable — simulated belt running."
+                  : "Simulated belt running."}
             </span>{" "}
             <span className="text-steel">
               {state.camera === "denied"
                 ? "Allow camera access in the browser and retry, or keep working on the simulated line."
-                : "Start the camera to count real items. Detection runs on this device — no video leaves the browser."}
+                : state.camera === "unavailable"
+                  ? "Check the camera address and port in the Admin desk, then press IP camera again."
+                  : "Start a camera to count real items. Detection runs on this device — no video leaves the browser."}
             </span>
           </p>
           <button
@@ -535,6 +633,16 @@ export function CameraStage() {
             <Camera className="size-3.5" aria-hidden />
             {busy ? "Starting…" : "Start camera"}
           </button>
+          {isValidIpCamera(state.ipCamera) ? (
+            <button
+              type="button"
+              onClick={startIpCamera}
+              className="inline-flex shrink-0 items-center gap-1.5 border border-hair bg-panel px-3 py-1.5 font-heading text-xs font-semibold text-ink transition-colors hover:bg-panel-sunk"
+            >
+              <Radio className="size-3.5" aria-hidden />
+              IP camera
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -563,6 +671,12 @@ export function CameraStage() {
           aria-hidden
           className="pointer-events-none absolute size-px opacity-0"
         />
+        <img
+          ref={ipImgRef}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute size-px opacity-0"
+        />
       </div>
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-hair/80 bg-panel-sunk/40 px-3 py-2">
@@ -580,7 +694,7 @@ export function CameraStage() {
             {state.running ? "Pause line" : "Resume line"}
           </button>
 
-          {state.source === "camera" ? (
+          {state.source !== "simulated" ? (
             <button
               type="button"
               onClick={useSimulatedFeed}
@@ -600,6 +714,17 @@ export function CameraStage() {
               {busy ? "Starting…" : "Start camera"}
             </button>
           )}
+
+          {state.source !== "ip" ? (
+            <button
+              type="button"
+              onClick={startIpCamera}
+              className="inline-flex items-center gap-1.5 border border-hair bg-panel px-2.5 py-1.5 font-heading text-xs font-semibold text-ink transition-colors hover:bg-panel-sunk"
+            >
+              <Radio className="size-3.5" aria-hidden />
+              IP camera
+            </button>
+          ) : null}
 
           {state.modelStatus !== "ready" && state.modelStatus !== "loading" ? (
             <button

@@ -411,6 +411,25 @@
       ],
       "status": "done",
       "completed_by": "e50b0fd5-0c14-4110-85a0-70913684698f"
+    },
+    {
+      "id": "p20",
+      "title": "Count from an IP camera",
+      "goal": "An operator can point the console at a network camera by address, port and stream path, set from the Admin desk, and count from its live picture.",
+      "build": [
+        "Admin tab for camera address, port (default 8080), stream path and presets",
+        "Server route that relays one still frame from the camera so the browser can read its pixels",
+        "Console button that switches the feed to the IP camera and keeps pulling frames",
+        "Saved settings that survive a reload, plus a connection test with a picture preview"
+      ],
+      "acceptance": [
+        "Admin has an IP camera tab with address, port (default 8080) and stream path fields",
+        "Test connection shows a picture from a reachable camera or a plain reason it failed",
+        "Pressing IP camera on the console counts items from that feed instead of the webcam",
+        "The saved address and port are still filled in after a page reload"
+      ],
+      "status": "done",
+      "completed_by": "c2cab2c8-6d62-44ad-81ad-7c762dd0f954"
     }
   ]
 }
