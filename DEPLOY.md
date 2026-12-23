@@ -1,0 +1,100 @@
+# Deploying Conveyor Vision Counter on a VPS
+
+The app is a Next.js 16 app with no database and no server-side secrets. Everything
+(including the AI detection model) runs in the visitor's browser, so a single Node
+process behind a reverse proxy is all the server needs.
+
+**HTTPS is required.** The live camera uses `getUserMedia`, which browsers only
+allow on a secure origin. `http://<server-ip>` will show the simulated belt but the
+camera button will not work. Use a domain with a TLS certificate.
+
+## 1. Server packages
+
+Ubuntu 22.04 / 24.04:
+
+```bash
+sudo apt update
+sudo apt install -y nodejs npm nginx certbot python3-certbot-nginx unzip
+curl -fsSL https://bun.sh/install | bash   # bun is used only for installing deps
+```
+
+## 2. Get the code
+
+Either unzip a copy you downloaded, or clone the repository (it is private, so you
+need a GitHub personal access token or an SSH deploy key):
+
+```bash
+sudo mkdir -p /var/www/conveyor
+# option A — from a zip you uploaded
+sudo unzip conveyor-vision-source.zip -d /var/www/
+sudo mv /var/www/conveyor-vision/* /var/www/conveyor/
+
+# option B — clone
+sudo git clone https://github.com/<owner>/<repo>.git /var/www/conveyor
+sudo chown -R "$USER":"$USER" /var/www/conveyor
+```
+
+## 3. Configure and build
+
+```bash
+cd /var/www/conveyor
+echo "APP_BASE_URL=https://your-domain.com" > .env   # used for shared-link previews
+bun install
+node node_modules/.bin/next build                    # build with node, never bun
+```
+
+`.env` is git-ignored and never ships in the zip. `APP_BASE_URL` is the only
+setting the app reads (see `.env.example`); leave it out and the app still works,
+but shared links will have no preview image.
+
+## 4. Keep it running (PM2)
+
+```bash
+sudo npm install -g pm2
+pm2 start "node node_modules/.bin/next start -p 3000 -H 127.0.0.1" --name conveyor
+pm2 save
+pm2 startup        # then run the command it prints
+```
+
+Binding to `127.0.0.1` keeps the app off the public internet; nginx is the only
+thing listening on ports 80/443.
+
+## 5. nginx + TLS
+
+`/etc/nginx/sites-available/conveyor`:
+
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+```bash
+sudo ln -s /etc/nginx/sites-available/conveyor /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d your-domain.com    # adds the certificate and the 443 block
+```
+
+Open `https://your-domain.com`, click **Start camera**, and allow camera access.
+
+## Notes
+
+- The detection model downloads its weights from a public CDN the first time a
+  browser opens the page. The visitor's browser needs outbound internet access.
+- Updating the app later: `git pull && bun install && node node_modules/.bin/next build && pm2 restart conveyor`.
+- `public/conveyor-vision-source.zip` is a convenience download of the source. If
+  you deploy with it in place, anyone can download your source at
+  `/conveyor-vision-source.zip` — delete it (or ask for it to be removed) once you
+  have your copy.
