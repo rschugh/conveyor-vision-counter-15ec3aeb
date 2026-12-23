@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "name": "cloud",
+  "state": "on",
+  "constants": {
+    "database": "coll-c476228aebb44622b31485d778f98896",
+    "hostname": "coll-c476228aebb44622b31485d778f98896-mayson.turso.io",
+    "mode": "turso"
+  },
+  "enabled_at": "2026-12-23T17:58:31Z",
+  "enabled_by_run": "2a8785a1-ea48-4d3f-9254-cbaec140621c",
+  "history": [
+    {
+      "event": "enabled",
+      "run_id": "2a8785a1-ea48-4d3f-9254-cbaec140621c",
+      "at": "2026-12-23T17:58:31Z"
+    }
+  ]
+}
